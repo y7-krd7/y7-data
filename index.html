@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="ku" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Y7 DATA STUDIO ULTRA — Mega DB & File Converter</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+    <style>
+        :root {
+            --bg-main: #050609;
+            --bg-card: #0d1017;
+            --bg-elevated: #141923;
+            --bg-input: #090c12;
+            --red: #ff1e42;
+            --red-glow: rgba(255, 30, 66, 0.28);
+            --gold: #ffb800;
+            --cyan: #00f0ff;
+            --green: #00e676;
+            --violet: #b388ff;
+            --text: #f5f7fb;
+            --muted: #98a2b3;
+            --border: #202736;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at 10% 0%, rgba(255, 30, 66, 0.18), transparent 40%),
+                radial-gradient(circle at 90% 5%, rgba(255, 184, 0, 0.14), transparent 38%),
+                radial-gradient(circle at 50% 100%, rgba(0, 240, 255, 0.07), transparent 45%),
+                var(--bg-main);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 16px;
+            line-height: 1.55;
+        }
+
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .hero {
+            background: linear-gradient(135deg, var(--bg-card), #121722);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--red);
+            border-radius: 16px;
+            padding: 20px 22px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+        }
+
+        .hero-brand h1 {
+            font-size: 1.62rem;
+            font-weight: 900;
+            letter-spacing: 0.8px;
+        }
+
+        .hero-brand h1 span {
+            color: var(--red);
+        }
+
+        .hero-brand h1 em {
+            font-style: normal;
+            color: var(--gold);
+            font-size: 0.82rem;
+            margin-left: 8px;
+            border: 1px solid rgba(255, 184, 0, 0.45);
+            padding: 2px 8px;
+            border-radius: 6px;
+            vertical-align: middle;
+        }
+
+        .hero-brand p {
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Dropzone */
+        .dropzone {
+            background: var(--bg-card);
+            border: 2px dashed #2c354b;
+            border-radius: 16px;
+            padding: 34px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.25s ease;
+            margin-bottom: 16px;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--red);
+            background: rgba(255, 30, 66, 0.06);
+            box-shadow: 0 0 30px var(--red-glow);
+        }
+
+        .dropzone input {
+            display: none;
+        }
+
+        .dz-icon {
+            font-size: 2.3rem;
+            margin-bottom: 8px;
+        }
+
+        .dz-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .dz-sub {
+            color: var(--muted);
+            font-size: 0.84rem;
+            max-width: 740px;
+            margin: 0 auto 14px;
+        }
+
+        .ext-row {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .ext-pill {
+            background: var(--bg-elevated);
+            border: 1px solid rgba(0, 240, 255, 0.22);
+            color: var(--cyan);
+            font-family: monospace;
+            font-size: 0.73rem;
+            padding: 3px 9px;
+            border-radius: 6px;
+        }
+
+        /* Config */
+        .config-grid {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+            gap: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.77rem;
+            color: var(--muted);
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .field select, .field input {
+            width: 100%;
+            background: var(--bg-input);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 9px 11px;
+            font-size: 0.88rem;
+        }
+
+        .field select:focus, .field input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        /* Progress & Alerts */
+        .progress-box {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+        }
+
+        .progress-head {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.84rem;
+            color: var(--gold);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .track {
+            width: 100%;
+            height: 11px;
+            background: var(--bg-elevated);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--red), var(--gold), var(--cyan));
+            transition: width 0.15s ease;
+        }
+
+        .alert-banner {
+            display: none;
+            background: rgba(255, 184, 0, 0.08);
+            border: 1px solid rgba(255, 184, 0, 0.36);
+            color: #ffe082;
+            padding: 12px 15px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+        }
+
+        /* Main Command Bar */
+        .command-bar {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .meta-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--green);
+        }
+
+        .chip.gold { color: var(--gold); }
+        .chip.cyan { color: var(--cyan); }
+        .chip.violet { color: var(--violet); }
+
+        .action-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 9px;
+            padding: 9px 13px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            filter: brightness(1.12);
+            transform: translateY(-1px);
+        }
+
+        .btn-red { background: linear-gradient(135deg, var(--red), #c40e2c); color: #fff; }
+        .btn-gold { background: linear-gradient(135deg, var(--gold), #e09600); color: #080a0f; }
+        .btn-cyan { background: linear-gradient(135deg, var(--cyan), #00b8cc); color: #05080d; }
+        .btn-green { background: linear-gradient(135deg, var(--green), #00b85c); color: #050907; }
+        .btn-dark { background: var(--bg-elevated); color: var(--text); border: 1px solid var(--border); }
+
+        /* Tabs & Search */
+        .tabs-bar {
+            display: none;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .tab-item {
+            background: var(--bg-card);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 8px 13px;
+            border-radius: 9px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .tab-item.active {
+            background: rgba(255, 30, 66, 0.16);
+            color: var(--text);
+            border-color: var(--red);
+        }
+
+        .search-bar {
+            display: none;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .search-bar input {
+            flex: 1;
+            min-width: 240px;
+            background: var(--bg-card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: var(--cyan);
+        }
+
+        /* Workspace */
+        .workspace {
+            display: none;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: var(--gold);
+        }
+
+        .table-scroll {
+            overflow: auto;
+            max-height: 360px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 8px 10px;
+            text-align: left;
+            max-width: 280px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        th {
+            background: var(--bg-elevated);
+            color: var(--gold);
+            position: sticky;
+            top: 0;
+        }
+
+        textarea.editor {
+            width: 100%;
+            min-height: 340px;
+            max-height: 540px;
+            background: var(--bg-input);
+            color: #7ee787;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+            font-size: 0.83rem;
+            line-height: 1.5;
+            resize: vertical;
+        }
+
+        textarea.editor:focus {
+            outline: none;
+            border-color: var(--green);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(90px);
+            background: #121824;
+            color: #fff;
+            border: 1px solid var(--green);
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            opacity: 0;
+            transition: 0.25s ease;
+            z-index: 9999;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header class="hero">
+        <div class="hero-brand">
+            <h1>Y7 <span>DATA</span> STUDIO <em>ULTRA</em></h1>
+            <p>Mega DB & File Viewer • Copy Tab & Copy All • Live Editor • Multi-Format Export (Up to 30GB)</p>
+        </div>
+        <div class="hero-btns">
+            <button class="btn btn-dark" onclick="loadDemo()">⚡ Demo Data</button>
+            <button class="btn btn-dark" onclick="resetAll()">🔄 Reset</button>
+        </div>
+    </header>
+
+    <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+        <input type="file" id="fileInput" accept=".db,.sqlite,.sqlite3,.accdb,.mdb,.csv,.tsv,.json,.jsonl,.ndjson,.sql,.xml,.log,.txt,*/*">
+        <div class="dz-icon">⚡</div>
+        <div class="dz-title">فایلێ خۆ یێ دیتابەیس یان داتایێ ل ڤێرێ هەلبژێرە یان راکێشە</div>
+        <div class="dz-sub">
+            ب خێراییەکا بەرچاڤ ل ناڤ براوزەری دبینیت، دکەتە JSON، کۆپی دکەت و دکەتە فایل بێی سێرڤەر. پشتگیرییا هەتا 30GB دکەت ب Chunk Streaming.
+        </div>
+        <div class="ext-row">
+            <span class="ext-pill">.SQLITE</span>
+            <span class="ext-pill">.SQLITE3</span>
+            <span class="ext-pill">.DB</span>
+            <span class="ext-pill">.ACCDB</span>
+            <span class="ext-pill">.MDB</span>
+            <span class="ext-pill">.CSV</span>
+            <span class="ext-pill">.JSON</span>
+            <span class="ext-pill">.JSONL</span>
+            <span class="ext-pill">.SQL</span>
+            <span class="ext-pill">.XML</span>
+            <span class="ext-pill">.LOG</span>
+            <span class="ext-pill">.TXT</span>
+        </div>
+    </div>
+
+    <section class="config-grid">
+        <div class="field">
+            <label>سنوورێ رێزکان (Row Limit)</label>
+            <select id="rowLimit">
+                <option value="500">500 Rows (Instant)</option>
+                <option value="2500" selected>2,500 Rows (Fast & Balanced)</option>
+                <option value="10000">10,000 Rows (Heavy)</option>
+                <option value="0">Unlimited (Small/Medium Files)</option>
+            </select>
+        </div>
+        <div class="field">
+            <label>شێوازێ دیتنێ (View Mode)</label>
+            <select id="viewMode" onchange="renderAll()">
+                <option value="both" selected>Table + Editable JSON</option>
+                <option value="table">Table Only</option>
+                <option value="json">Editable JSON Only</option>
+            </select>
+        </div>
+        <div class="field">
+            <label>فۆرماتا JSON</label>
+            <select id="jsonStyle" onchange="renderAll()">
+                <option value="pretty" selected>Pretty (Indented)</option>
+                <option value="compact">Minified (Compact)</option>
+            </select>
+        </div>
+        <div class="field">
+            <label>ناڤێ فایلێ دەرکەتی</label>
+            <input type="text" id="outName" placeholder="y7_ultra_export">
+        </div>
+    </section>
+
+    <div class="progress-box" id="progressBox">
+        <div class="progress-head">
+            <span id="progLabel">Streaming chunks...</span>
+            <span id="progPct">0%</span>
+        </div>
+        <div class="track">
+            <div class="fill" id="progFill"></div>
+        </div>
+    </div>
+
+    <div class="alert-banner" id="alertBanner"></div>
+
+    <div class="command-bar" id="commandBar">
+        <div class="meta-chips" id="metaChips"></div>
+        <div class="action-toolbar">
+            <button class="btn btn-dark" onclick="copyTabJSON()">📋 Copy Tab JSON</button>
+            <button class="btn btn-green" onclick="copyAllJSON()">📑 Copy All JSON</button>
+            <button class="btn btn-gold" onclick="saveTabJSON()">💾 Save Tab JSON</button>
+            <button class="btn btn-red" onclick="saveAllJSON()">📦 Save All JSON</button>
+            <button class="btn btn-cyan" onclick="saveCSV()">📊 Save CSV</button>
+            <button class="btn btn-dark" onclick="saveSQL()">🗄️ Save SQL</button>
+            <button class="btn btn-dark" onclick="addNewRow()">➕ Add Row</button>
+            <button class="btn btn-cyan" onclick="applyJSONEdit()">✔ Apply JSON Edit</button>
+        </div>
+    </div>
+
+    <div class="tabs-bar" id="tabsBar"></div>
+
+    <div class="search-bar" id="searchBar">
+        <input type="text" id="searchInput" placeholder="🔎 بگەڕێ د ناڤ داتایێن ڤێ بەشێ دا..." oninput="renderAll()">
+        <input type="text" id="globalSearchInput" placeholder="🌐 بگەڕێ د هەمی بەش/خشتەیان دا..." oninput="runGlobalSearch()">
+    </div>
+
+    <div class="workspace" id="workspace">
+        <div id="tableWrapSec">
+            <div class="section-head">
+                <span>📊 Table Preview</span>
+                <span id="tableMeta" style="color:var(--cyan);font-size:0.78rem;"></span>
+            </div>
+            <div class="table-scroll" id="tableScroll"></div>
+        </div>
+
+        <div id="jsonWrapSec">
+            <div class="section-head">
+                <span>🧾 JSON Editor (دەستکاری بکە و کلیک ل Apply JSON Edit بکە)</span>
+                <span id="jsonMeta" style="color:var(--green);font-size:0.78rem;"></span>
+            </div>
+            <textarea class="editor" id="jsonEditor" spellcheck="false"></textarea>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const MAX_30GB = 30 * 1024 * 1024 * 1024;
+    const SAFE_SQLITE_RAM = 180 * 1024 * 1024;
+    const CHUNK_SZ = 4 * 1024 * 1024;
+
+    let SQL = null;
+    let store = {}; // { tableName: [ {...} ] }
+    let activeTab = null;
+    let fileBase = "y7_data";
+
+    initSqlJs({
+        locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${f}`
+    }).then(inst => { SQL = inst; }).catch(() => {});
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("fileInput");
+
+    fileInput.addEventListener("change", e => {
+        if (e.target.files.length) processIncomingFile(e.target.files[0]);
+    });
+
+    ["dragenter", "dragover"].forEach(ev => {
+        dropzone.addEventListener(ev, e => {
+            e.preventDefault();
+            dropzone.classList.add("dragover");
+        });
+    });
+
+    ["dragleave", "drop"].forEach(ev => {
+        dropzone.addEventListener(ev, e => {
+            e.preventDefault();
+            dropzone.classList.remove("dragover");
+        });
+    });
+
+    dropzone.addEventListener("drop", e => {
+        if (e.dataTransfer.files.length) processIncomingFile(e.dataTransfer.files[0]);
+    });
+
+    function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 2700);
+    }
+
+    function showAlert(msg) {
+        const b = document.getElementById("alertBanner");
+        b.textContent = msg;
+        b.style.display = "block";
+    }
+
+    function hideAlert() {
+        const b = document.getElementById("alertBanner");
+        b.style.display = "none";
+        b.textContent = "";
+    }
+
+    function setProg(pct, label) {
+        const box = document.getElementById("progressBox");
+        box.style.display = "block";
+        document.getElementById("progFill").style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        document.getElementById("progPct").textContent = `${Math.round(pct)}%`;
+        if (label) document.getElementById("progLabel").textContent = label;
+    }
+
+    function fmtBytes(b) {
+        if (!b) return "0 B";
+        const u = ["B", "KB", "MB", "GB", "TB"];
+        const i = Math.floor(Math.log(b) / Math.log(1024));
+        return `${(b / Math.pow(1024, i)).toFixed(2)} ${u[i]}`;
+    }
+
+    function resetAll() {
+        store = {};
+        activeTab = null;
+        hideAlert();
+        document.getElementById("progressBox").style.display = "none";
+        document.getElementById("commandBar").style.display = "none";
+        document.getElementById("tabsBar").style.display = "none";
+        document.getElementById("searchBar").style.display = "none";
+        document.getElementById("workspace").style.display = "none";
+        fileInput.value = "";
+        showToast("🔄 Reset Complete");
+    }
+
+    function loadDemo() {
+        hideAlert();
+        fileBase = "y7_ultra_demo";
+        document.getElementById("outName").value = "y7_ultra_demo_export";
+        store = {
+            accounts: [
+                { id: 1, user: "yuseef_y7", region: "Duhok", tier: "ULTRA", status: "Active" },
+                { id: 2, user: "arthur_slevanay", region: "Duhok", tier: "PRO", status: "Active" },
+                { id: 3, user: "b4llam_dev", region: "Erbil", tier: "PRO", status: "Active" }
+            ],
+            nodes: [
+                { id: 10, host: "netlify-edge-global", ping_ms: 11, state: "Healthy" },
+                { id: 11, host: "sqlite-chunk-worker", ping_ms: 8, state: "Healthy" }
+            ]
+        };
+        setProg(100, "Demo loaded!");
+        mountWorkspace(fileBase + ".sqlite", 8192);
+    }
+
+    async function readStream(file, maxBytes, onChunk) {
+        const cap = Math.min(file.size, maxBytes);
+        let offset = 0;
+        while (offset < cap) {
+            const end = Math.min(offset + CHUNK_SZ, cap);
+            const buf = await file.slice(offset, end).arrayBuffer();
+            await onChunk(new Uint8Array(buf), offset, cap);
+            offset = end;
+            setProg((offset / cap) * 78, `Chunk Streaming: ${fmtBytes(offset)} / ${fmtBytes(cap)}`);
+        }
+    }
+
+    async function processIncomingFile(file) {
+        hideAlert();
+        if (file.size > MAX_30GB) {
+            showAlert("⚠️ قەبارێ فایلێ ژ 30GB پترە. سنوورێ هەرە مەزن 30GB یە.");
+            return;
+        }
+
+        fileBase = file.name.replace(/\.[^/.]+$/, "");
+        document.getElementById("outName").value = `${fileBase}_json`;
+
+        const ext = (file.name.split(".").pop() || "").toLowerCase();
+        const limit = parseInt(document.getElementById("rowLimit").value, 10) || 0;
+
+        setProg(5, `Preparing ${file.name} (${fmtBytes(file.size)})...`);
+
+        try {
+            if (["sqlite", "sqlite3", "db"].includes(ext)) {
+                await parseSQLite(file, limit);
+            } else if (["accdb", "mdb"].includes(ext)) {
+                await parseBinaryRecords(file, limit, ext.toUpperCase());
+            } else if (ext === "csv" || ext === "tsv") {
+                await parseCSV(file, ext === "tsv" ? "\t" : ",", limit);
+            } else if (["json", "jsonl", "ndjson"].includes(ext)) {
+                await parseJSON(file, limit);
+            } else {
+                await parseLines(file, limit);
+            }
+            setProg(100, "Ready!");
+            mountWorkspace(file.name, file.size);
+        } catch (err) {
+            showAlert(`❌ خەلەتی د خویندنا فایلێ دا: ${err.message}`);
+            document.getElementById("progressBox").style.display = "none";
+        }
+    }
+
+    async function parseSQLite(file, limit) {
+        if (!SQL) throw new Error("SQLite engine still loading, retry in 1 second.");
+
+        if (file.size > SAFE_SQLITE_RAM) {
+            showAlert(
+                `⚡ فایلێ SQLite زۆر مەزنە (${fmtBytes(file.size)}). بۆ پاراستنا مۆبایلێ ژ Crash، 180MB یێن دەستپێکێ ب خێرایی هاتنە پشکنین و تۆمارێن ناڤ دا هاتنە دەرهێنان.`
+            );
+            await parseBinaryRecords(file, limit, "SQLITE_LARGE");
+            return;
+        }
+
+        const chunks = [];
+        await readStream(file, file.size, u8 => chunks.push(u8));
+
+        setProg(85, "Extracting SQLite tables...");
+        const merged = new Uint8Array(file.size);
+        let p = 0;
+        for (const c of chunks) {
+            merged.set(c, p);
+            p += c.length;
+        }
+
+        const db = new SQL.Database(merged);
+        const res = db.exec("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';");
+        store = {};
+
+        if (!res.length) {
+            store["info"] = [{ message: "No user tables found in SQLite file." }];
+        } else {
+            const tables = res[0].values.map(r => r[0]);
+            for (const tbl of tables) {
+                const safeTbl = tbl.replace(/"/g, '""');
+                const sql = limit > 0 ? `SELECT * FROM "${safeTbl}" LIMIT ${limit};` : `SELECT * FROM "${safeTbl}";`;
+                const rowsRes = db.exec(sql);
+                if (rowsRes.length) {
+                    const cols = rowsRes[0].columns;
+                    store[tbl] = rowsRes[0].values.map(row => {
+                        const obj = {};
+                        cols.forEach((c, i) => obj[c] = row[i]);
+                        return obj;
+                    });
+                } else {
+                    store[tbl] = [];
+                }
+            }
+        }
+        db.close();
+    }
+
+    async function parseBinaryRecords(file, limit, tag) {
+        const cap = Math.min(file.size, 64 * 1024 * 1024);
+        if (file.size > cap) {
+            showAlert(`⚡ فایلێ ${fmtBytes(file.size)} یە؛ 64MB یێن دەستپێکێ ب شێوەیێ Fast Stream هاتنە شیکرن.`);
+        } else if (tag === "ACCDB" || tag === "MDB") {
+            showAlert(`ℹ️ فایلێ ${tag} یێ Binary یە؛ تۆمار و دەقێن خواندنی د ناڤ دا هاتنە دەرهێنان بۆ JSON.`);
+        }
+
+        const maxRec = limit > 0 ? limit : 5000;
+        const out = [];
+        let cur = "";
+
+        await readStream(file, cap, u8 => {
+            if (out.length >= maxRec) return;
+            for (let i = 0; i < u8.length; i++) {
+                const b = u8[i];
+                if ((b >= 32 && b <= 126) || b === 9) {
+                    cur += String.fromCharCode(b);
+                } else {
+                    if (cur.trim().length >= 5) {
+                        out.push({ id: out.length + 1, record: cur.trim() });
+                        if (out.length >= maxRec) break;
+                    }
+                    cur = "";
+                }
+            }
+        });
+
+        store = {
+            [`${tag.toLowerCase()}_records`]: out.length ? out : [{ note: "No readable text found." }]
+        };
+    }
+
+    async function parseCSV(file, sep, limit) {
+        const maxRows = limit > 0 ? limit : 25000;
+        let headers = null;
+        let rem = "";
+        const rows = [];
+
+        await readStream(file, file.size, u8 => {
+            if (rows.length >= maxRows) return;
+            const txt = rem + new TextDecoder("utf-8", { fatal: false }).decode(u8, { stream: true });
+            const lines = txt.split(/\r?\n/);
+            rem = lines.pop() || "";
+
+            for (const line of lines) {
+                if (!line.trim()) continue;
+                const cells = line.split(sep).map(x => x.replace(/^"|"$/g, "").trim());
+                if (!headers) {
+                    headers = cells.map((h, i) => h || `col_${i + 1}`);
+                } else {
+                    const obj = {};
+                    headers.forEach((h, i) => obj[h] = cells[i] ?? "");
+                    rows.push(obj);
+                    if (rows.length >= maxRows) break;
+                }
+            }
+        });
+
+        store = { csv_data: rows };
+    }
+
+    async function parseJSON(file, limit) {
+        const cap = Math.min(file.size, 25 * 1024 * 1024);
+        if (file.size > cap) {
+            showAlert("⚡ JSON file is large; streaming first 25MB safely.");
+        }
+        const raw = await file.slice(0, cap).text();
+        setProg(85, "Parsing JSON...");
+        const t = raw.trim();
+
+        if (t.startsWith("{") && t.includes("\n{")) {
+            const lines = t.split(/\r?\n/).filter(Boolean);
+            const sliced = limit > 0 ? lines.slice(0, limit) : lines;
+            store = {
+                records: sliced.map((ln, idx) => {
+                    try { return JSON.parse(ln); }
+                    catch { return { line: idx + 1, raw: ln }; }
+                })
+            };
+            return;
+        }
+
+        const parsed = JSON.parse(t);
+        if (Array.isArray(parsed)) {
+            store = { items: limit > 0 ? parsed.slice(0, limit) : parsed };
+        } else if (parsed && typeof parsed === "object") {
+            store = {};
+            for (const [k, v] of Object.entries(parsed)) {
+                store[k] = Array.isArray(v) ? (limit > 0 ? v.slice(0, limit) : v) : [{ value: v }];
+            }
+        } else {
+            store = { root: [{ value: parsed }] };
+        }
+    }
+
+    async function parseLines(file, limit) {
+        const maxLines = limit > 0 ? limit : 15000;
+        let rem = "";
+        const lines = [];
+
+        await readStream(file, file.size, u8 => {
+            if (lines.length >= maxLines) return;
+            const txt = rem + new TextDecoder("utf-8", { fatal: false }).decode(u8, { stream: true });
+            const parts = txt.split(/\r?\n/);
+            rem = parts.pop() || "";
+            for (const ln of parts) {
+                lines.push({ line: lines.length + 1, content: ln });
+                if (lines.length >= maxLines) break;
+            }
+        });
+
+        store = { lines };
+    }
+
+    function mountWorkspace(fileName, bytes) {
+        const keys = Object.keys(store);
+        activeTab = keys[0] || null;
+        let totalRows = 0;
+        keys.forEach(k => totalRows += (store[k] || []).length);
+
+        document.getElementById("metaChips").innerHTML = `
+            <span class="chip">📄 ${esc(fileName)}</span>
+            <span class="chip gold">📦 ${fmtBytes(bytes)}</span>
+            <span class="chip cyan">🗂️ ${keys.length} Sections</span>
+            <span class="chip violet">📊 ${totalRows} Loaded Rows</span>
+        `;
+
+        const tabsBar = document.getElementById("tabsBar");
+        tabsBar.innerHTML = "";
+        keys.forEach((k, i) => {
+            const btn = document.createElement("button");
+            btn.className = `tab-item ${i === 0 ? "active" : ""}`;
+            btn.textContent = `${k} (${store[k].length})`;
+            btn.onclick = () => {
+                document.querySelectorAll(".tab-item").forEach(x => x.classList.remove("active"));
+                btn.classList.add("active");
+                activeTab = k;
+                document.getElementById("globalSearchInput").value = "";
+                renderAll();
+            };
+            tabsBar.appendChild(btn);
+        });
+
+        document.getElementById("commandBar").style.display = "flex";
+        tabsBar.style.display = "flex";
+        document.getElementById("searchBar").style.display = "flex";
+        document.getElementById("workspace").style.display = "block";
+
+        renderAll();
+        showToast("✅ فایل ئامادەیە — کۆپی بکە یان خەزن بکە");
+    }
+
+    function getFilteredTabRows() {
+        if (!activeTab || !store[activeTab]) return [];
+        const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+        const rows = store[activeTab];
+        if (!q) return rows;
+        return rows.filter(r => JSON.stringify(r).toLowerCase().includes(q));
+    }
+
+    function runGlobalSearch() {
+        const q = (document.getElementById("globalSearchInput").value || "").trim().toLowerCase();
+        if (!q) {
+            renderAll();
+            return;
+        }
+        const hits = [];
+        for (const [sec, rows] of Object.entries(store)) {
+            rows.forEach((row, idx) => {
+                if (JSON.stringify(row).toLowerCase().includes(q)) {
+                    hits.push({ _section: sec, _index: idx, ...row });
+                }
+            });
+        }
+        renderCustomRows(hits, `Global Search (${hits.length} hits)`);
+    }
+
+    function stringifyData(obj) {
+        const style = document.getElementById("jsonStyle").value;
+        return style === "compact" ? JSON.stringify(obj) : JSON.stringify(obj, null, 2);
+    }
+
+    function renderAll() {
+        renderCustomRows(getFilteredTabRows(), `${activeTab} (${getFilteredTabRows().length} rows)`);
+    }
+
+    function renderCustomRows(rows, labelText) {
+        const mode = document.getElementById("viewMode").value;
+        const tableSec = document.getElementById("tableWrapSec");
+        const jsonSec = document.getElementById("jsonWrapSec");
+
+        if (mode === "table" || mode === "both") {
+            tableSec.style.display = "block";
+            document.getElementById("tableMeta").textContent = labelText;
+            const scroll = document.getElementById("tableScroll");
+
+            if (!rows.length) {
+                scroll.innerHTML = `<div style="padding:14px;color:var(--muted);">چ تۆمار نەهاتنە دیتن.</div>`;
+            } else {
+                const cols = Array.from(new Set(rows.flatMap(r => (r && typeof r === "object" ? Object.keys(r) : ["value"]))));
+                const preview = rows.slice(0, 200);
+                let h = "<table><thead><tr>";
+                cols.forEach(c => h += `<th>${esc(c)}</th>`);
+                h += "</tr></thead><tbody>";
+                preview.forEach(r => {
+                    h += "<tr>";
+                    cols.forEach(c => {
+                        const raw = r && typeof r === "object" ? r[c] : r;
+                        const s = raw === null || raw === undefined ? "" : (typeof raw === "object" ? JSON.stringify(raw) : String(raw));
+                        h += `<td title="${escAttr(s)}">${esc(s)}</td>`;
+                    });
+                    h += "</tr>";
+                });
+                h += "</tbody></table>";
+                if (rows.length > 200) {
+                    h += `<div style="padding:8px 12px;font-size:0.78rem;color:var(--gold);">Showing first 200 rows in table for speed. Full data is in JSON & Copy/Save.</div>`;
+                }
+                scroll.innerHTML = h;
+            }
+        } else {
+            tableSec.style.display = "none";
+        }
+
+        if (mode === "json" || mode === "both") {
+            jsonSec.style.display = "block";
+            const txt = stringifyData(rows);
+            document.getElementById("jsonEditor").value = txt;
+            document.getElementById("jsonMeta").textContent = `Size: ${fmtBytes(new Blob([txt]).size)}`;
+        } else {
+            jsonSec.style.display = "none";
+        }
+    }
+
+    function addNewRow() {
+        if (!activeTab) return;
+        if (!Array.isArray(store[activeTab])) store[activeTab] = [];
+        const sample = store[activeTab][0] || { id: "", name: "", value: "" };
+        const blank = {};
+        Object.keys(sample).forEach(k => blank[k] = "");
+        store[activeTab].push(blank);
+        renderAll();
+        showToast("➕ رێزکەکا نوو هاتە زێدەکرن");
+    }
+
+    function applyJSONEdit() {
+        if (!activeTab) return;
+        try {
+            const parsed = JSON.parse(document.getElementById("jsonEditor").value);
+            store[activeTab] = Array.isArray(parsed) ? parsed : [parsed];
+            renderAll();
+            showToast("✔ دەستکارییا JSON هاتە جێبەجێکرن");
+        } catch (err) {
+            showAlert(`❌ فۆرماتا JSON نە دروستە: ${err.message}`);
+        }
+    }
+
+    function copyTextToClipboard(txt, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+        } else {
+            fallbackCopy(txt, okMsg);
+        }
+    }
+
+    function fallbackCopy(txt, okMsg) {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(okMsg);
+    }
+
+    function copyTabJSON() {
+        const rows = getFilteredTabRows();
+        copyTextToClipboard(stringifyData(rows), "📋 JSON یێ ڤێ بەشێ هاتە کۆپیکرن");
+    }
+
+    function copyAllJSON() {
+        const keys = Object.keys(store);
+        if (!keys.length) return;
+        const fullPayload = {
+            source: fileBase,
+            exported_at: new Date().toISOString(),
+            sections_count: keys.length,
+            sections: store
+        };
+        const outStr = stringifyData(fullPayload);
+        if (outStr.length > 15 * 1024 * 1024) {
+            showAlert("⚠️ داتا گەلەک مەزنە بۆ Clipboard؛ باشترە ب 'Save All JSON' وەکی فایل خەزن بکەی.");
+            return;
+        }
+        copyTextToClipboard(outStr, "📑 هەمی داتایێن JSON ب ئێک جار هاتنە کۆپیکرن");
+    }
+
+    function downloadBlob(content, mime, filename) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`💾 هاتە خەزنکرن: ${filename}`);
+    }
+
+    function getCleanBaseName() {
+        const raw = (document.getElementById("outName").value || fileBase).trim();
+        return raw.replace(/[^a-zA-Z0-9_-]/g, "_") || "y7_data";
+    }
+
+    function saveTabJSON() {
+        const rows = getFilteredTabRows();
+        const name = `${getCleanBaseName()}_${activeTab || "tab"}.json`;
+        downloadBlob(stringifyData({
+            source: fileBase,
+            section: activeTab,
+            exported_at: new Date().toISOString(),
+            count: rows.length,
+            data: rows
+        }), "application/json;charset=utf-8", name);
+    }
+
+    function saveAllJSON() {
+        const keys = Object.keys(store);
+        if (!keys.length) return;
+        const name = `${getCleanBaseName()}_ALL.json`;
+        downloadBlob(stringifyData({
+            source: fileBase,
+            exported_at: new Date().toISOString(),
+            sections_count: keys.length,
+            sections: store
+        }), "application/json;charset=utf-8", name);
+    }
+
+    function saveCSV() {
+        const rows = getFilteredTabRows();
+        if (!rows.length) return;
+        const cols = Array.from(new Set(rows.flatMap(r => (r && typeof r === "object" ? Object.keys(r) : ["value"]))));
+        const escCsv = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const lines = [cols.map(escCsv).join(",")];
+        rows.forEach(r => {
+            lines.push(cols.map(c => escCsv(typeof r[c] === "object" ? JSON.stringify(r[c]) : r[c])).join(","));
+        });
+        downloadBlob(lines.join("\n"), "text/csv;charset=utf-8", `${getCleanBaseName()}_${activeTab || "data"}.csv`);
+    }
+
+    function saveSQL() {
+        const rows = getFilteredTabRows();
+        if (!rows.length) return;
+        const tbl = (activeTab || "exported_table").replace(/[^a-zA-Z0-9_]/g, "_");
+        const cols = Array.from(new Set(rows.flatMap(r => (r && typeof r === "object" ? Object.keys(r) : ["value"]))));
+        const colList = cols.map(c => `"${c.replace(/"/g, '""')}"`).join(", ");
+        const stmts = rows.map(r => {
+            const vals = cols.map(c => {
+                const v = r[c];
+                if (v === null || v === undefined) return "NULL";
+                if (typeof v === "number" && Number.isFinite(v)) return String(v);
+                const s = typeof v === "object" ? JSON.stringify(v) : String(v);
+                return `'${s.replace(/'/g, "''")}'`;
+            }).join(", ");
+            return `INSERT INTO "${tbl}" (${colList}) VALUES (${vals});`;
+        });
+        downloadBlob(stmts.join("\n"), "text/plain;charset=utf-8", `${getCleanBaseName()}_${tbl}.sql`);
+    }
+
+    function esc(s) {
+        return String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function escAttr(s) {
+        return esc(s).replace(/'/g, "&#39;");
+    }
+</script>
+</body>
+</html>
