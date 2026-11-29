@@ -472,16 +472,16 @@
                 <!-- Preset Zikrs Pills -->
                 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="zikr-presets-bar"></div>
 
-                <!-- Custom Zikr Input & Target Selector -->
+                <!-- Custom Zikr Input & Target Selector (Includes No Target / Infinite Option) -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
                     <input type="text" id="custom-zikr-input" oninput="setCustomZikr(this.value)" placeholder="یان زکرێ خۆ لڤێرە بنڤیسە..." class="sm:col-span-2 bg-[#040908] border border-[#d4af37]/30 focus:border-[#f7d969] rounded-xl py-2.5 px-3.5 text-xs sm:text-sm text-white placeholder-[#9cb3ad] focus:outline-none">
                     
                     <select id="zikr-target-select" onchange="changeZikrTarget(this.value)" class="bg-[#040908] border border-[#d4af37]/30 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold text-[#f7d969] focus:outline-none">
+                        <option value="0" selected>بێ ئارمانج (بێ سنوور ∞)</option>
                         <option value="33">ئارمانج: ٣٣</option>
                         <option value="99">ئارمانج: ٩٩</option>
-                        <option value="100" selected>ئارمانج: ١٠٠</option>
+                        <option value="100">ئارمانج: ١٠٠</option>
                         <option value="1000">ئارمانج: ١٠٠٠</option>
-                        <option value="0">ئارمانج: بێ سنوور (∞)</option>
                     </select>
                 </div>
             </div>
@@ -514,7 +514,7 @@
 
                     <button id="tasbih-main-btn" onclick="incrementZikr()" class="absolute w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-gradient-to-br from-[#12332c] via-[#091c18] to-[#040908] border-2 border-[#d4af37]/70 hover:border-[#f7d969] shadow-[0_0_35px_rgba(212,175,55,0.25)] flex flex-col items-center justify-center transition active:scale-95 group">
                         <span id="zikr-count-display" class="text-5xl sm:text-6xl font-black font-mono text-[#f7d969] tracking-tight group-hover:scale-105 transition">0</span>
-                        <span id="zikr-target-label" class="text-xs text-[#9cb3ad] font-bold mt-1">ژ ١٠٠</span>
+                        <span id="zikr-target-label" class="text-xs text-[#9cb3ad] font-bold mt-1">بێ ئارمانج (∞)</span>
                         <span id="ui-tap-zikr" class="mt-2 text-[11px] font-bold text-[#10b981] bg-[#10b981]/15 px-3 py-0.5 rounded-full">لێبدە بۆ زکری</span>
                     </button>
                 </div>
@@ -540,18 +540,37 @@
 
             <!-- ADDED USEFUL FEATURE: DAILY HADITH & MORNING/EVENING ADHKAR -->
             <div class="bg-[#0b1f1b] border border-[#d4af37]/30 rounded-3xl p-5 space-y-3 shadow-xl">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-xs sm:text-sm font-black text-[#f7d969] flex items-center gap-2">
                         <i data-lucide="book-open-check" class="w-4 h-4 text-[#10b981]"></i>
-                        <span id="ui-hadith-title">فەرموودەیا پێغەمبەری ﷺ و مفایێ رۆژانە</span>
+                        <span id="ui-hadith-title">فەرموودەیا پێغەمبەری ﷺ و زکرێن ب مفا</span>
                     </span>
-                    <button onclick="nextHadith()" id="ui-next-hadith-btn" class="text-xs font-bold text-[#34d399] bg-[#10b981]/15 hover:bg-[#10b981]/25 border border-[#10b981]/40 px-3 py-1.5 rounded-xl transition active:scale-95">
-                        فەرموودەکا دی
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleAdhkarBox()" class="text-xs font-bold text-[#f7d969] bg-[#d4af37]/15 hover:bg-[#d4af37]/25 border border-[#d4af37]/40 px-3 py-1.5 rounded-xl transition active:scale-95">
+                            زکرێن سپێدێ و ئێڤاری
+                        </button>
+                        <button onclick="nextHadith()" id="ui-next-hadith-btn" class="text-xs font-bold text-[#34d399] bg-[#10b981]/15 hover:bg-[#10b981]/25 border border-[#10b981]/40 px-3 py-1.5 rounded-xl transition active:scale-95">
+                            فەرموودەکا دی
+                        </button>
+                    </div>
                 </div>
                 <div class="bg-[#040908]/85 border-r-4 border-[#d4af37] rounded-2xl p-4">
                     <p id="hadith-arabic-text" class="font-['Amiri'] text-lg sm:text-xl text-[#f7d969] leading-relaxed mb-2"></p>
                     <p id="hadith-meaning-text" class="text-xs sm:text-sm text-[#faf6eb] leading-relaxed"></p>
+                </div>
+
+                <!-- Morning & Evening Adhkar Collapsible Box -->
+                <div id="morning-evening-box" class="hidden space-y-2.5 pt-2">
+                    <div class="bg-[#040908]/90 border border-[#d4af37]/25 rounded-2xl p-3.5 space-y-1">
+                        <div class="text-xs font-extrabold text-[#34d399]">زکرێ سپێدێ و ئێڤاری (١):</div>
+                        <p class="font-['Amiri'] text-base text-[#f7d969]">«أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ» (د ئێڤاری دا: أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ)</p>
+                        <p class="text-xs text-[#9cb3ad]">ئەم گەهشتینە سپێدێ و هەمی دەستهەلات و مولک بۆ خودێ یە و سوپاس بۆ خودێ.</p>
+                    </div>
+                    <div class="bg-[#040908]/90 border border-[#d4af37]/25 rounded-2xl p-3.5 space-y-1">
+                        <div class="text-xs font-extrabold text-[#34d399]">زکرێ سپێدێ و ئێڤاری (٢):</div>
+                        <p class="font-['Amiri'] text-base text-[#f7d969]">«اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ»</p>
+                        <p class="text-xs text-[#9cb3ad]">خودایێ من ب هاریکارییا تە دچینە سپێدێ و دچینە ئێڤاری، ب تە دژین و ب تە دمرین و ڤەگەڕیان بەرەف تە یە.</p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -711,7 +730,7 @@
                 </div>
 
                 <p id="ui-about-desc" class="text-sm sm:text-base text-[#faf6eb] leading-relaxed">
-                    بخێر بهێن بۆ وێبسایتێ <strong class="text-[#f7d969]">قورئانا پیرۆز</strong>. ئەڤ پلاتفۆرمە ب دیزاینەکا شاهانە و بێی چ ریکلام هاتیە دروستکرن دا کو موسلمانێن کوردستانێ ب ساناهی بشێن هەمی قورئانا پیرۆز بخوینن، دەمێن بانگی یێن باژێرێ خۆ بزانن، زکرێ خودێ بکەن و ئاراستەیێ قیبلەیا پیرۆز ببینن.
+                    بخێر بهێن بۆ وێبسایتێ <strong class="text-[#f7d969]">قورئانا پیرۆز</strong>. ئەڤ پلاتفۆرمە ب دیزاینەکا شاهانە و بێی چ ریکلام هاتیە دروستکرن دا کو موسلمانێن کوردستانێ ب ساناهی بشێن هەمی قورئانا پیرۆز بخوینن، دەمێن بانگی یێن باژێرێ خۆ بزانن، زکرێ خودێ بکەن و ئاراستەیێ قیبلەیا پیرۆز ببینن. ئەڤ وێبسایتە ل <strong class="text-[#f7d969]">رۆژا ئێکشەمب، ٢٩ی مەها چریا دووێ (نۆڤەمبەر)، د سالا ٢٠٢٦ێ زاینی</strong> هاتیە دروستکرن.
                 </p>
 
                 <!-- Direct Telegram Contact Button ("پەیوەندی کرن" -> https://t.me/y7_krd) -->
@@ -852,7 +871,7 @@
                 zikrInc: "زێدەکرن",
                 zikrDec: "کێمکرن",
                 zikrReset: "سفرکرن",
-                hadithTitle: "فەرموودەیا پێغەمبەری ﷺ و مفایێ رۆژانە",
+                hadithTitle: "فەرموودەیا پێغەمبەری ﷺ و زکرێن ب مفا",
                 nextHadithBtn: "فەرموودەکا دی",
                 qiblaBadge: "ئاراستەیێ قیبلەیا پیرۆز (کەعبە)",
                 qiblaTitle: "قیبڵەنمایا مەککەها پیرۆز",
@@ -869,7 +888,7 @@
                 launchVal: "٢٩ چریا دووێ ٢٠٢٦",
                 aboutHeading: "دەربارەی مە",
                 aboutSub: "پلاتفۆرمێ قورئانا پیرۆز بۆ خزمەتکرنا موسلمانان",
-                aboutDesc: "بخێر بهێن بۆ وێبسایتێ قورئانا پیرۆز. ئەڤ پلاتفۆرمە ب دیزاینەکا شاهانە و بێی چ ریکلام هاتیە دروستکرن دا کو موسلمانێن کوردستانێ ب ساناهی بشێن هەمی قورئانا پیرۆز بخوینن، دەمێن بانگی یێن باژێرێ خۆ بزانن، زکرێ خودێ بکەن و ئاراستەیێ قیبلەیا پیرۆز ببینن.",
+                aboutDesc: "بخێر بهێن بۆ وێبسایتێ قورئانا پیرۆز. ئەڤ پلاتفۆرمە ب دیزاینەکا شاهانە و بێی چ ریکلام هاتیە دروستکرن دا کو موسلمانێن کوردستانێ ب ساناهی بشێن هەمی قورئانا پیرۆز بخوینن، دەمێن بانگی یێن باژێرێ خۆ بزانن، زکرێ خودێ بکەن و ئاراستەیێ قیبلەیا پیرۆز ببینن. ئەڤ وێبسایتە ل رۆژا ئێکشەمب، ٢٩ی مەها چریا دووێ (نۆڤەمبەر)، د سالا ٢٠٢٦ێ زاینی هاتیە دروستکرن.",
                 contactBtn: "پەیوەندی کرن",
                 navQuran: "قورئان",
                 navPrayer: "بانگ",
@@ -910,7 +929,7 @@
                 zikrInc: "زیادکردن",
                 zikrDec: "کەمکردنەوە",
                 zikrReset: "سفرکردنەوە",
-                hadithTitle: "فەرموودەی پێغەمبەر ﷺ و سوودی ڕۆژانە",
+                hadithTitle: "فەرموودەی پێغەمبەر ﷺ و زیکرە بەسوودەکان",
                 nextHadithBtn: "فەرموودەیەکی تر",
                 qiblaBadge: "ئاراستەی قیبلەی پیرۆز (کەعبە)",
                 qiblaTitle: "قیبلەنمای مەککەی پیرۆز",
@@ -927,7 +946,7 @@
                 launchVal: "٢٩ی تشرینی دووەمی ٢٠٢٦",
                 aboutHeading: "دەربارەی ئێمە",
                 aboutSub: "پلاتفۆرمی قورئانی پیرۆز بۆ خزمەتکردنی موسڵمانان",
-                aboutDesc: "بەخێربێن بۆ وێبسایتی قورئانی پیرۆز. ئەم پلاتفۆرمە بە دیزاینێکی شاهانە و بێ هیچ ڕیکلامێک دروستکراوە تا موسڵمانانی کوردستان بە ئاسانی بتوانن هەموو قورئانی پیرۆز بخوێننەوە، کاتەکانی بانگی شارەکەیان بزانن، زیکری خوا بکەن و ئاراستەی قیبلەی پیرۆز ببینن.",
+                aboutDesc: "بەخێربێن بۆ وێبسایتی قورئانی پیرۆز. ئەم پلاتفۆرمە بە دیزاینێکی شاهانە و بێ هیچ ڕیکلامێک دروستکراوە تا موسڵمانانی کوردستان بە ئاسانی بتوانن هەموو قورئانی پیرۆز بخوێننەوە، کاتەکانی بانگی شارەکەیان بزانن، زیکری خوا بکەن و ئاراستەی قیبلەی پیرۆز ببینن. ئەم وێبسایتە لە ڕۆژی یەکشەممە، ٢٩ی مانگی تشرینی دووەم (نۆڤەمبەر)، لە ساڵی ٢٠٢٦ی زاینی دروستکراوە.",
                 contactBtn: "پەیوەندی کردن",
                 navQuran: "قورئان",
                 navPrayer: "بانگ",
@@ -968,7 +987,7 @@
                 zikrInc: "زيادة",
                 zikrDec: "إنقاص",
                 zikrReset: "تصفير",
-                hadithTitle: "حديث نبوي شريف وفائدة يومية",
+                hadithTitle: "حديث نبوي شريف وأذكار مفيدة",
                 nextHadithBtn: "حديث آخر",
                 qiblaBadge: "اتجاه القبلة الشريفة (الكعبة)",
                 qiblaTitle: "بوصلة مكة المكرمة",
@@ -985,7 +1004,7 @@
                 launchVal: "٢٩ نوفمبر ٢٠٢٦",
                 aboutHeading: "حول الموقع",
                 aboutSub: "منصة القرآن الكريم لخدمة المسلمين",
-                aboutDesc: "مرحباً بكم في موقع القرآن الكريم. تم تصميم هذه المنصة بتصميم فاخر وبدون أي إعلانات ليتمكن المسلمون من قراءة القرآن الكريم كاملاً بكل سهولة، ومعرفة مواقيت الصلاة بدقة، والتسبيح، وتحديد اتجاه القبلة الشريفة.",
+                aboutDesc: "مرحباً بكم في موقع القرآن الكريم. تم تصميم هذه المنصة بتصميم فاخر وبدون أي إعلانات ليتمكن المسلمون من قراءة القرآن الكريم كاملاً بكل سهولة، ومعرفة مواقيت الصلاة بدقة، والتسبيح، وتحديد اتجاه القبلة الشريفة. تم إنشاء هذا الموقع يوم الأحد ٢٩ من شهر نوفمبر (تشرين الثاني) سنة ٢٠٢٦ ميلادية.",
                 contactBtn: "تواصل معنا",
                 navQuran: "القرآن",
                 navPrayer: "الأذان",
@@ -1252,7 +1271,7 @@
             { juz: 11, title: "الجزء الحادي عشر", startSurah: "يعتذرون (التوبة)", page: 201 },
             { juz: 12, title: "الجزء الثاني عشر", startSurah: "وما من دابة (هود)", page: 222 },
             { juz: 13, title: "الجزء الثالث عشر", startSurah: "وما أبرئ (يوسف)", page: 242 },
-            { number: 14, juz: 14, title: "الجزء الرابع عشر", startSurah: "ربما (الحجر)", page: 262 },
+            { juz: 14, title: "الجزء الرابع عشر", startSurah: "ربما (الحجر)", page: 262 },
             { juz: 15, title: "الجزء الخامس عشر", startSurah: "سبحان الذي (الإسراء)", page: 282 },
             { juz: 16, title: "الجزء السادس عشر", startSurah: "قال ألم (الكهف)", page: 302 },
             { juz: 17, title: "الجزء السابع عشر", startSurah: "اقترب للناس (الأنبياء)", page: 322 },
@@ -1302,7 +1321,7 @@
             { ar: "الْمُعِزُّ", ku: "عزەت و سەرفەرازی بەخش" },
             { ar: "الْمُذِلُّ", ku: "شەرمەزارکەرێ دوژمنان" },
             { ar: "السَّمِيعُ", ku: "گوهلێبوو" },
-            { ar: 28, ar: "الْبَصِيرُ", ku: "بینەرێ هەمی تشتان" },
+            { ar: "الْبَصِيرُ", ku: "بینەرێ هەمی تشتان" },
             { ar: "الْحَكَمُ", ku: "دادوەر و حاکم" },
             { ar: "الْعَدْلُ", ku: "دادپەروەرێ تەمام" },
             { ar: "اللَّطِيفُ", ku: "نەرم و لوتفدار" },
@@ -1421,7 +1440,7 @@
         let activeZikrIdx = parseInt(localStorage.getItem('zikr_active_idx')) || 0;
         let customZikrText = localStorage.getItem('zikr_custom_text') || '';
         let zikrCount = parseInt(localStorage.getItem('zikr_current_count')) || 0;
-        let zikrTarget = localStorage.getItem('zikr_target') !== null ? parseInt(localStorage.getItem('zikr_target')) : 100;
+        let zikrTarget = localStorage.getItem('zikr_target') !== null ? parseInt(localStorage.getItem('zikr_target')) : 0;
         let zikrLifetime = parseInt(localStorage.getItem('zikr_lifetime_total')) || 0;
         let hadithIdx = 0;
 
@@ -1969,8 +1988,8 @@
                 const progress = Math.min(1, (zikrCount % zikrTarget === 0 && zikrCount > 0) ? 1 : (zikrCount % zikrTarget) / zikrTarget);
                 ring.style.strokeDashoffset = circumference - (progress * circumference);
             } else {
-                document.getElementById('zikr-target-label').textContent = "بێ سنوور (∞)";
-                ring.style.strokeDashoffset = 0;
+                document.getElementById('zikr-target-label').textContent = "بێ ئارمانج (∞)";
+                ring.style.strokeDashoffset = circumference * 0.25;
             }
         }
 
@@ -1979,6 +1998,10 @@
             document.getElementById('hadith-arabic-text').textContent = h.arabic;
             document.getElementById('hadith-meaning-text').textContent = h.meaning;
             hadithIdx = (hadithIdx + 1) % DAILY_HADITHS.length;
+        }
+
+        function toggleAdhkarBox() {
+            document.getElementById('morning-evening-box').classList.toggle('hidden');
         }
 
         // ============================================================
