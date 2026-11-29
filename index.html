@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>قورئانا پیرۆز</title>
+
+    <!-- PWA & Add to Home Screen Icon (app.png) -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="قورئانا پیرۆز">
+    <meta name="theme-color" content="#040908">
+    <link rel="icon" type="image/png" href="app.png">
+    <link rel="apple-touch-icon" href="app.png">
+    <link rel="manifest" id="pwa-manifest-link" href="data:application/manifest+json,%7B%22name%22%3A%22%D9%82%D9%88%D8%B1%D8%A6%D8%A7%D9%86%D8%A7%20%D9%BE%D9%8A%D8%B1%DB%86%D8%B2%22%2C%22short_name%22%3A%22%D9%82%D9%88%D8%B1%D8%A6%D8%A7%D9%86%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23040908%22%2C%22theme_color%22%3A%22%23040908%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22app.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -220,22 +230,31 @@
     <main class="max-w-4xl mx-auto px-3 sm:px-5 pt-4">
 
         <!-- ============================================================ -->
-        <!-- TAB 1: قورئانا پیرۆز (HOLY QURAN - 604 PAGES & 114 SURAHS)    -->
+        <!-- TAB 1: قورئانا پیرۆز (HOLY QURAN - 604 PAGES, 114 SURAHS,   -->
+        <!--        30 JUZ & ALL 99 NAMES OF ALLAH)                           -->
         <!-- ============================================================ -->
         <section id="tab-quran" class="tab-section active space-y-4">
             
             <!-- Reader Mode & Controls Panel -->
             <div class="bg-[#0b1f1b] border border-[#d4af37]/30 rounded-2xl p-3 shadow-2xl space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <!-- Switch between 604 Mushaf Pages & 114 Surahs -->
-                    <div class="grid grid-cols-2 bg-[#040908] p-1 rounded-xl border border-[#d4af37]/20 w-full sm:w-auto flex-1">
-                        <button id="btn-mode-pages" onclick="setQuranMode('pages')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 gold-btn">
-                            <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <!-- Switch between 604 Mushaf Pages, 114 Surahs, 30 Juz & 99 Names of Allah -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 bg-[#040908] p-1 rounded-xl border border-[#d4af37]/20 w-full flex-1">
+                        <button id="btn-mode-pages" onclick="setQuranMode('pages')" class="py-2 px-2.5 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1.5 gold-btn">
+                            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
                             <span id="ui-mode-pages">پەڕێن قورئانێ (٦٠٤)</span>
                         </button>
-                        <button id="btn-mode-surahs" onclick="setQuranMode('surahs')" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-[#9cb3ad] hover:text-white">
-                            <i data-lucide="list" class="w-4 h-4"></i>
-                            <span id="ui-mode-surahs">هەمی سوورەت (١١٤)</span>
+                        <button id="btn-mode-surahs" onclick="setQuranMode('surahs')" class="py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-[#9cb3ad] hover:text-white">
+                            <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                            <span id="ui-mode-surahs">سوورەت (١١٤)</span>
+                        </button>
+                        <button id="btn-mode-juz" onclick="setQuranMode('juz')" class="py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-[#9cb3ad] hover:text-white">
+                            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                            <span id="ui-mode-juz">جزئ (٣٠)</span>
+                        </button>
+                        <button id="btn-mode-names" onclick="setQuranMode('names')" class="py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-[#9cb3ad] hover:text-white">
+                            <i data-lucide="star" class="w-3.5 h-3.5"></i>
+                            <span id="ui-mode-names">ناڤێن خودێ (٩٩)</span>
                         </button>
                     </div>
 
@@ -340,6 +359,27 @@
                     <input type="text" id="surah-search-input" oninput="filterSurahs()" placeholder="لێگەریان ل ناڤێ سوورەتێ (بۆ نموونە: الفاتحة، الكهف، يس، الملك)..." class="w-full bg-[#0b1f1b] border border-[#d4af37]/35 focus:border-[#f7d969] rounded-2xl py-3.5 pr-12 pl-4 text-sm text-white placeholder-[#9cb3ad] focus:outline-none shadow-inner">
                 </div>
                 <div id="surahs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <!-- VIEW C: ALL 30 JUZ OF QURAN -->
+            <div id="quran-juz-view" class="hidden space-y-4">
+                <div class="bg-[#0b1f1b] border border-[#d4af37]/35 rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-[#f7d969]">قورئانا پیرۆز ژ ٣٠ جزئان پێک دهێت</h3>
+                        <p class="text-xs text-[#9cb3ad]">ل سەر هەر جزئەکی کلیک بکە دا ئێکسەر پەڕێ وێ د قورئانێ دا ڤەبیت</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-[#10b981]/15 border border-[#10b981]/40 text-xs font-extrabold text-[#34d399]">٣٠ جزئ</span>
+                </div>
+                <div id="juz-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- VIEW D: ALL 99 NAMES OF ALLAH -->
+            <div id="quran-names-view" class="hidden space-y-4">
+                <div class="relative">
+                    <i data-lucide="search" class="w-5 h-5 text-[#f7d969] absolute right-4 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="names-search-input" oninput="renderAllahNames()" placeholder="لێگەریان د ناڤێن جوانێن خودێ دا (بۆ نموونە: الرحمن، الرحيم، الملك)..." class="w-full bg-[#0b1f1b] border border-[#d4af37]/35 focus:border-[#f7d969] rounded-2xl py-3.5 pr-12 pl-4 text-sm text-white placeholder-[#9cb3ad] focus:outline-none shadow-inner">
+                </div>
+                <div id="allah-names-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
             </div>
         </section>
 
@@ -658,7 +698,7 @@
                 </div>
             </div>
 
-            <!-- About Platform & Direct Telegram Contact Button (Y7 logo removed, link updated to https://t.me/y7_krd) -->
+            <!-- About Platform & Direct Telegram Contact Button -->
             <div class="bg-[#0b1f1b] border border-[#d4af37]/30 rounded-3xl p-6 space-y-5 shadow-2xl">
                 <div class="flex items-center gap-3 border-b border-[#d4af37]/20 pb-4">
                     <div class="w-12 h-12 rounded-2xl bg-[#d4af37]/15 border border-[#d4af37]/45 flex items-center justify-center text-[#f7d969]">
@@ -785,7 +825,9 @@
                 appTitle: "قورئانا پیرۆز",
                 appSubtitle: "خواندنا قورئانێ • دەمێن بانگی • زکر • قیبلە",
                 modePages: "پەڕێن قورئانێ (٦٠٤)",
-                modeSurahs: "هەمی سوورەت (١١٤)",
+                modeSurahs: "سوورەت (١١٤)",
+                modeJuz: "جزئ (٣٠)",
+                modeNames: "ناڤێن خودێ (٩٩)",
                 fontSize: "قەبارە",
                 bookmarkBtn: "نیشانکرن",
                 prevPage: "پەڕێ بەرێ",
@@ -841,7 +883,9 @@
                 appTitle: "قورئانی پیرۆز",
                 appSubtitle: "خوێندنەوەی قورئان • کاتەکانی بانگ • زیکر • قیبلە",
                 modePages: "پەڕەکانی قورئان (٦٠٤)",
-                modeSurahs: "هەموو سوورەتەکان (١١٤)",
+                modeSurahs: "سوورەت (١١٤)",
+                modeJuz: "جزئ (٣٠)",
+                modeNames: "ناوەکانی خوا (٩٩)",
                 fontSize: "قەبارە",
                 bookmarkBtn: "نیشانکردن",
                 prevPage: "پەڕەی پێشوو",
@@ -897,7 +941,9 @@
                 appTitle: "القرآن الكريم",
                 appSubtitle: "تلاوة القرآن • مواقيت الصلاة • الأذكار • القبلة",
                 modePages: "صفحات المصحف (٦٠٤)",
-                modeSurahs: "جميع السور (١١٤)",
+                modeSurahs: "السور (١١٤)",
+                modeJuz: "الأجزاء (٣٠)",
+                modeNames: "أسماء الله (٩٩)",
                 fontSize: "الحجم",
                 bookmarkBtn: "حفظ الصفحة",
                 prevPage: "الصفحة السابقة",
@@ -958,7 +1004,6 @@
             localStorage.setItem('quran_app_lang', lang);
             const t = TRANSLATIONS[lang];
 
-            // Highlight active language button
             ['badini', 'sorani', 'arabic'].forEach(l => {
                 const btn = document.getElementById(`btn-lang-${l}`);
                 if (l === lang) {
@@ -968,11 +1013,12 @@
                 }
             });
 
-            // Apply translated labels cleanly
             document.getElementById('ui-app-title').textContent = t.appTitle;
             document.getElementById('ui-app-subtitle').textContent = t.appSubtitle;
             document.getElementById('ui-mode-pages').textContent = t.modePages;
             document.getElementById('ui-mode-surahs').textContent = t.modeSurahs;
+            document.getElementById('ui-mode-juz').textContent = t.modeJuz;
+            document.getElementById('ui-mode-names').textContent = t.modeNames;
             document.getElementById('ui-font-size').textContent = t.fontSize;
             document.getElementById('ui-bookmark-btn').textContent = t.bookmarkBtn;
             document.querySelectorAll('.ui-prev-page').forEach(el => el.textContent = t.prevPage);
@@ -1073,7 +1119,7 @@
         ];
 
         // ============================================================
-        // 2. ALL 114 SURAHS DIRECTORY
+        // 2. ALL 114 SURAHS & 30 JUZ OF QURAN
         // ============================================================
         const SURAHS_LIST = [
             { number: 1, name: "سورة الفاتحة", type: "مەككی", ayahs: 7, page: 1 },
@@ -1192,8 +1238,147 @@
             { number: 114, name: "سورة الناس", type: "مەككی", ayahs: 6, page: 604 }
         ];
 
+        const JUZ_LIST = [
+            { juz: 1, title: "الجزء الأول", startSurah: "الفاتحة / البقرة", page: 1 },
+            { juz: 2, title: "الجزء الثاني", startSurah: "سيقول السفهاء (البقرة)", page: 22 },
+            { juz: 3, title: "الجزء الثالث", startSurah: "تلك الرسل (البقرة)", page: 42 },
+            { juz: 4, title: "الجزء الرابع", startSurah: "لن تنالوا (آل عمران)", page: 62 },
+            { juz: 5, title: "الجزء الخامس", startSurah: "والمحصنات (النساء)", page: 82 },
+            { juz: 6, title: "الجزء السادس", startSurah: "لا يحب الله (النساء)", page: 102 },
+            { juz: 7, title: "الجزء السابع", startSurah: "وإذا سمعوا (المائدة)", page: 121 },
+            { juz: 8, title: "الجزء الثامن", startSurah: "ولو أننا (الأنعام)", page: 142 },
+            { juz: 9, title: "الجزء التاسع", startSurah: "قال الملأ (الأعراف)", page: 162 },
+            { juz: 10, title: "الجزء العاشر", startSurah: "واعلموا (الأنفال)", page: 182 },
+            { juz: 11, title: "الجزء الحادي عشر", startSurah: "يعتذرون (التوبة)", page: 201 },
+            { juz: 12, title: "الجزء الثاني عشر", startSurah: "وما من دابة (هود)", page: 222 },
+            { juz: 13, title: "الجزء الثالث عشر", startSurah: "وما أبرئ (يوسف)", page: 242 },
+            { number: 14, juz: 14, title: "الجزء الرابع عشر", startSurah: "ربما (الحجر)", page: 262 },
+            { juz: 15, title: "الجزء الخامس عشر", startSurah: "سبحان الذي (الإسراء)", page: 282 },
+            { juz: 16, title: "الجزء السادس عشر", startSurah: "قال ألم (الكهف)", page: 302 },
+            { juz: 17, title: "الجزء السابع عشر", startSurah: "اقترب للناس (الأنبياء)", page: 322 },
+            { juz: 18, title: "الجزء الثامن عشر", startSurah: "قد أفلح (المؤمنون)", page: 342 },
+            { juz: 19, title: "الجزء التاسع عشر", startSurah: "وقال الذين (الفرقان)", page: 362 },
+            { juz: 20, title: "الجزء العشرون", startSurah: "أمن خلق (النمل)", page: 382 },
+            { juz: 21, title: "الجزء الحادي والعشرون", startSurah: "اتل ما أوحي (العنكبوت)", page: 402 },
+            { juz: 22, title: "الجزء الثاني والعشرون", startSurah: "ومن يقنت (الأحزاب)", page: 422 },
+            { juz: 23, title: "الجزء الثالث والعشرون", startSurah: "وما لي (يس)", page: 442 },
+            { juz: 24, title: "الجزء الرابع والعشرون", startSurah: "فمن أظلم (الزمر)", page: 462 },
+            { juz: 25, title: "الجزء الخامس والعشرون", startSurah: "إليه يرد (فصلت)", page: 482 },
+            { juz: 26, title: "الجزء السادس والعشرون", startSurah: "حم (الأحقاف)", page: 502 },
+            { juz: 27, title: "الجزء السابع والعشرون", startSurah: "قال فما خطبكم (الذاريات)", page: 522 },
+            { juz: 28, title: "الجزء الثامن والعشرون", startSurah: "قد سمع الله (المجادلة)", page: 542 },
+            { juz: 29, title: "الجزء التاسع والعشرون", startSurah: "تبارك الذي (الملك)", page: 562 },
+            { juz: 30, title: "الجزء الثلاثون", startSurah: "عم يتساءلون (النبأ)", page: 582 }
+        ];
+
         // ============================================================
-        // 3. PRESET ZIKRS & DAILY USEFUL HADITHS
+        // 3. ALL 99 NAMES OF ALLAH (أسماء الله الحسنى)
+        // ============================================================
+        const ALLAH_NAMES_99 = [
+            { ar: "اللَّهُ", ku: "ناڤێ سەرەکی یێ خودێ" },
+            { ar: "الرَّحْمَنُ", ku: "مێهرەبانێ گشتی" },
+            { ar: "الرَّحِيمُ", ku: "دلۆڤانێ تایبەت" },
+            { ar: "الْمَلِكُ", ku: "خودانێ هەمی دەستهەلاتێ" },
+            { ar: "الْقُدُّوسُ", ku: "پاقژ ژ هەمی کێماسییان" },
+            { ar: "السَّلَامُ", ku: "سەلامەتی و ئاشتی بەخش" },
+            { ar: "الْمُؤْمِنُ", ku: "ئەمیندار و باوەری بەخش" },
+            { ar: "الْمُهَيْمِنُ", ku: "چاڤدێر و پارێزەر" },
+            { ar: "الْعَزِيزُ", ku: "زاڵ و ب هێز" },
+            { ar: "الْجَبَّارُ", ku: "چاککەرێ تشتێن شکاستی" },
+            { ar: "الْمُتَكَبِّرُ", ku: "مەزن و مەزناتی شایستەی وی" },
+            { ar: "الْخَالِقُ", ku: "ئافرێنەر" },
+            { ar: "الْبَارِئُ", ku: "دروستکەرێ بێ نموونە" },
+            { ar: "الْمُصَوِّرُ", ku: "شێوە و وێنەدەر" },
+            { ar: "الْغَفَّارُ", ku: "زۆر لێبۆر" },
+            { ar: "الْقَهَّارُ", ku: "ژێردەستکەرێ هەمی تشتان" },
+            { ar: "الْوَهَّابُ", ku: "بەخشندەیێ بێ بەرامبەر" },
+            { ar: "الرَّزَّاقُ", ku: "رزق و رۆزی دەر" },
+            { ar: "الْفَتَّاحُ", ku: "ڤەکەرێ دەرگەهێن رەحمەت و رزقی" },
+            { ar: "الْعَلِيمُ", ku: "زانایێ هەمی تشتان" },
+            { ar: "الْقَابِضُ", ku: "تەنگکەرێ رزقی یان گیانی" },
+            { ar: "الْبَاسِطُ", ku: "بەرفرەهکەرێ رزقی و رەحمەتێ" },
+            { ar: "الْخَافِضُ", ku: "نزمکەرێ ستەمکاران" },
+            { ar: "الرَّافِعُ", ku: "بلندکەرێ باوەرداران" },
+            { ar: "الْمُعِزُّ", ku: "عزەت و سەرفەرازی بەخش" },
+            { ar: "الْمُذِلُّ", ku: "شەرمەزارکەرێ دوژمنان" },
+            { ar: "السَّمِيعُ", ku: "گوهلێبوو" },
+            { ar: 28, ar: "الْبَصِيرُ", ku: "بینەرێ هەمی تشتان" },
+            { ar: "الْحَكَمُ", ku: "دادوەر و حاکم" },
+            { ar: "الْعَدْلُ", ku: "دادپەروەرێ تەمام" },
+            { ar: "اللَّطِيفُ", ku: "نەرم و لوتفدار" },
+            { ar: "الْخَبِيرُ", ku: "ئاگەهدار ژ نهێنییان" },
+            { ar: "الْحَلِيمُ", ku: "ئارام و ل سەر خۆ" },
+            { ar: "الْعَظِيمُ", ku: "مەزنێ بێ سنوور" },
+            { ar: "الْغَفُورُ", ku: "لێبۆرێ گونەهان" },
+            { ar: "الشَّكُورُ", ku: "پاداشتدەرێ کارێن کێم" },
+            { ar: "الْعَلِيُّ", ku: "بلند و ژ هەمی تشتەکی ژۆرتر" },
+            { ar: "الْكَبِيرُ", ku: "مەزنێ هەرە مەزن" },
+            { ar: "الْحَفِيظُ", ku: "پارێزەرێ هەمی بوونەوەرێ" },
+            { ar: "الْمُقِيتُ", ku: "خۆراک و هێز بەخش" },
+            { ar: "الْحَسِيبُ", ku: "بەسە بۆ بەندەیان و لێپرسینەوەکار" },
+            { ar: "الْجَلِيلُ", ku: "خودانێ مەزنی و پایەبەرزیێ" },
+            { ar: "الْكَرِيمُ", ku: "کەریم و جۆمەرد" },
+            { ar: "الرَّقِيبُ", ku: "چاڤدێرێ هەمی چرکەیان" },
+            { ar: "الْمُجِيبُ", ku: "وەرگر و بەرسڤدەرێ دوعایان" },
+            { ar: "الْوَاسِعُ", ku: "بەرفرەهـ د رەحمەت و زانینێ دا" },
+            { ar: "الْحَكِيمُ", ku: "دانایێ دروست د هەر کریارەکی دا" },
+            { ar: "الْوَدُودُ", ku: "خۆشتڤی و دۆستێ باوەرداران" },
+            { ar: "الْمَجِيدُ", ku: "خۆشتڤی و مەزنێ ب رێز" },
+            { ar: "الْبَاعِثُ", ku: "زیندوکەرێ مرۆڤان د رۆژا قیامەتێ دا" },
+            { ar: "الشَّهِيدُ", ku: "شاهێد ل سەر هەمی تشتان" },
+            { ar: "الْحَقُّ", ku: "هەق و راستییا بنەڕەتی" },
+            { ar: "الْوَكِيلُ", ku: "پشتپێبەستن پێ دکەت" },
+            { ar: "الْقَوِيُّ", ku: "خۆدانێ هێزا بێ سنوور" },
+            { ar: "الْمَتِينُ", ku: "مۆکم و ب هێز" },
+            { ar: "الْوَلِيُّ", ku: "دۆست و سەرپەرشتێ باوەرداران" },
+            { ar: "الْحَمِيدُ", ku: "سوپاسکراو و شایستەی ستایشێ" },
+            { ar: "الْمُحْصِيُ", ku: "هژمارتەرێ هەمی تشتان ب هووری" },
+            { ar: "الْمُبْدِئُ", ku: "دەستپێکەرێ ئافراندنێ" },
+            { ar: "الْمُعِيدُ", ku: "ڤەگەڕێنەرێ ژیانێ پشتی مرنێ" },
+            { ar: "الْمُحْيِي", ku: "ژیان بەخش" },
+            { ar: "الْمُمِيتُ", ku: "مرن دەر" },
+            { ar: "الْحَيُّ", ku: "زیندییێ هەر و هەر" },
+            { ar: "الْقَيُّومُ", ku: "راگڕ و سەرپەرشتێ هەمی بوونەوەرێ" },
+            { ar: "الْوَاجِدُ", ku: "دەستکەڤتەر و بێ پێدڤی" },
+            { ar: "الْمَاجِدُ", ku: "خۆدانێ مەزنی و جۆمەردیێ" },
+            { ar: "الْوَاحِدُ", ku: "تاک و بێ شریک" },
+            { ar: "الْأَحَدُ", ku: "ئێکانەیێ بێ هاوتا" },
+            { ar: "الصَّمَدُ", ku: "مەرجەع و پێدڤیاتی پێ دئینن" },
+            { ar: "الْقَادِرُ", ku: "شیاندار ل سەر هەر تشتەکی" },
+            { ar: "الْمُقْتَدِرُ", ku: "زۆر شیاندار و دەستهەلاتدار" },
+            { ar: "الْمُقَدِّمُ", ku: "پێشخەرێ یێن وی بڤێت" },
+            { ar: "الْمُؤَخِّرُ", ku: "پاشخەرێ یێن وی بڤێت" },
+            { ar: "الْأَوَّلُ", ku: "یێ ئێکێ یێ بێ دەستپێک" },
+            { ar: "الْآخِرُ", ku: "یێ دوماهیکێ یێ بێ دوماهیک" },
+            { ar: "الظَّاهِرُ", ku: "ئاشکرا ب نیشان و دەستهەلاتا خۆ" },
+            { ar: "الْبَاطِنُ", ku: "نەهێنی ب زانینا خۆ یا هویر" },
+            { ar: "الْوَالِي", ku: "خودان و سەرپەرشتێ کاروباران" },
+            { ar: "الْمُتَعَالِي", ku: "هەرە بلند و پاقژ ژ هەمی شێوەیەکێ" },
+            { ar: "الْبَرُّ", ku: "چاکەکار و مێهرەبان دگەل بەندەیان" },
+            { ar: "التَّوَّابُ", ku: "زۆر تۆبە وەرگر" },
+            { ar: "الْمُنْتَقِمُ", ku: "تۆڵەستێن ژ ستەمکار و سەرکەشان" },
+            { ar: "الْعَفُوُّ", ku: "زۆر لێبۆر و ژێبەرێ گونەهان" },
+            { ar: "الرَّءُوفُ", ku: "دلۆڤانێ زۆر نەرم" },
+            { ar: "مَالِكُ الْمُلْكِ", ku: "خودانێ راستەقینە یێ هەمی مولکی" },
+            { ar: "ذُو الْجَلَالِ وَالْإِكْرَامِ", ku: "خودانێ مەزنی و رێز و جۆمەردیێ" },
+            { ar: "الْمُقْسِطُ", ku: "دادپەروەر د دابەشکرنێ دا" },
+            { ar: "الْجَامِعُ", ku: "کۆمکەرێ مرۆڤان د رۆژا قیامەتێ دا" },
+            { ar: "الْغَنِيُّ", ku: "دەوڵەمەندێ بێ پێدڤی ژ هەمی تشتان" },
+            { ar: "الْمُغْنِي", ku: "دەوڵەمەندکەرێ بەندەیان" },
+            { ar: "الْمَانِعُ", ku: "رێگر ژ شەڕ و زیانێ" },
+            { ar: "الضَّارُّ", ku: "زیان گەهێنەر ب حیکمەتا خۆ" },
+            { ar: "النَّافِعُ", ku: "مفا گەهێنەر" },
+            { ar: "النُّورُ", ku: "رووناهییا ئاسمان و زەڤیێ و باوەریێ" },
+            { ar: "الْهَادِي", ku: "رێنیشاندەرێ سەر رێکا راست" },
+            { ar: "الْبَدِيعُ", ku: "داهێنەرێ بێ نموونە" },
+            { ar: "الْبَاقِي", ku: "مایینێ هەر و هەر بێ فەوتان" },
+            { ar: "الْوَارِثُ", ku: "میراتگرێ هەمی بوونەوەرێ پشتی نەمانێ" },
+            { ar: "الرَّشِيدُ", ku: "رێکخەر و دانایێ دروست" },
+            { ar: "الصَّبُورُ", ku: "زۆر ب سەبر و هەلگر" }
+        ];
+
+        // ============================================================
+        // 4. PRESET ZIKRS & DAILY USEFUL HADITHS
         // ============================================================
         const PRESET_ZIKRS = [
             { arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", meaning: "پاقژی و سوپاسی بۆ خودێ بن" },
@@ -1224,7 +1409,7 @@
         ];
 
         // ============================================================
-        // 4. GLOBAL STATE (WITH PERSISTENT ZIKR STORAGE ON REFRESH)
+        // 5. GLOBAL STATE (WITH PERSISTENT ZIKR STORAGE ON REFRESH)
         // ============================================================
         let currentPage = parseInt(localStorage.getItem('quran_last_page')) || 1;
         let currentFontSize = parseInt(localStorage.getItem('quran_font_size')) || 26;
@@ -1232,7 +1417,6 @@
         let pageCache = {};
         let todayPrayerTimes = null;
 
-        // Zikr State (Saved per zikr + current + lifetime so refresh never resets to 0)
         let zikrCountsMap = JSON.parse(localStorage.getItem('zikr_counts_map')) || {};
         let activeZikrIdx = parseInt(localStorage.getItem('zikr_active_idx')) || 0;
         let customZikrText = localStorage.getItem('zikr_custom_text') || '';
@@ -1241,7 +1425,6 @@
         let zikrLifetime = parseInt(localStorage.getItem('zikr_lifetime_total')) || 0;
         let hadithIdx = 0;
 
-        // Qibla State
         let qiblaBearing = 193;
 
         function toArabicDigits(num) {
@@ -1258,7 +1441,7 @@
         }
 
         // ============================================================
-        // 5. NAVIGATION TABS
+        // 6. NAVIGATION TABS
         // ============================================================
         function switchTab(tabName) {
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
@@ -1274,28 +1457,24 @@
         }
 
         // ============================================================
-        // 6. HOLY QURAN MUSHAF ENGINE (604 PAGES + 114 SURAHS + SWIPE)
+        // 7. HOLY QURAN MUSHAF ENGINE (604 PAGES, 114 SURAHS, 30 JUZ, 99 NAMES)
         // ============================================================
         function setQuranMode(mode) {
-            const btnPages = document.getElementById('btn-mode-pages');
-            const btnSurahs = document.getElementById('btn-mode-surahs');
-            const mushafView = document.getElementById('quran-mushaf-view');
-            const surahsView = document.getElementById('quran-surahs-view');
-            const pageNav = document.getElementById('page-nav-controls');
+            const modes = ['pages', 'surahs', 'juz', 'names'];
+            modes.forEach(m => {
+                const btn = document.getElementById(`btn-mode-${m}`);
+                if (m === mode) {
+                    btn.className = "py-2 px-2.5 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1.5 gold-btn";
+                } else {
+                    btn.className = "py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-[#9cb3ad] hover:text-white";
+                }
+            });
 
-            if (mode === 'pages') {
-                btnPages.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 gold-btn";
-                btnSurahs.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-[#9cb3ad] hover:text-white";
-                mushafView.classList.remove('hidden');
-                pageNav.classList.remove('hidden');
-                surahsView.classList.add('hidden');
-            } else {
-                btnSurahs.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-2 gold-btn";
-                btnPages.className = "py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 text-[#9cb3ad] hover:text-white";
-                surahsView.classList.remove('hidden');
-                mushafView.classList.add('hidden');
-                pageNav.classList.add('hidden');
-            }
+            document.getElementById('quran-mushaf-view').classList.toggle('hidden', mode !== 'pages');
+            document.getElementById('page-nav-controls').classList.toggle('hidden', mode !== 'pages');
+            document.getElementById('quran-surahs-view').classList.toggle('hidden', mode !== 'surahs');
+            document.getElementById('quran-juz-view').classList.toggle('hidden', mode !== 'juz');
+            document.getElementById('quran-names-view').classList.toggle('hidden', mode !== 'names');
         }
 
         function changeFontSize(delta) {
@@ -1456,6 +1635,40 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        function renderJuzDirectory() {
+            const grid = document.getElementById('juz-grid');
+            grid.innerHTML = JUZ_LIST.map(j => `
+                <button onclick="openSurahOnPage(${j.page})" class="bg-[#0b1f1b] hover:bg-[#122e28] border border-[#d4af37]/25 hover:border-[#f7d969] rounded-2xl p-3.5 text-right transition group space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="w-8 h-8 rounded-lg bg-[#040908] border border-[#d4af37]/45 flex items-center justify-center text-xs font-black text-[#f7d969] group-hover:bg-[#d4af37] group-hover:text-[#040908] transition">
+                            ${toArabicDigits(j.juz)}
+                        </span>
+                        <span class="text-[11px] font-bold text-[#34d399] bg-[#10b981]/15 px-2 py-0.5 rounded-md">
+                            پەڕێ ${toArabicDigits(j.page)}
+                        </span>
+                    </div>
+                    <div class="text-sm font-extrabold text-white font-['Amiri']">${j.title}</div>
+                    <div class="text-[11px] text-[#9cb3ad] truncate">${j.startSurah}</div>
+                </button>
+            `).join('');
+        }
+
+        function renderAllahNames() {
+            const grid = document.getElementById('allah-names-grid');
+            const query = (document.getElementById('names-search-input')?.value || '').trim();
+            const filtered = ALLAH_NAMES_99.filter(n => n.ar.includes(query) || n.ku.includes(query));
+
+            grid.innerHTML = filtered.map((item, idx) => `
+                <div class="bg-[#0b1f1b] border border-[#d4af37]/25 hover:border-[#f7d969]/70 rounded-2xl p-4 transition space-y-1.5 relative">
+                    <span class="absolute top-3 left-3 text-[11px] font-mono font-bold text-[#9cb3ad] bg-[#040908] px-2 py-0.5 rounded-md border border-[#d4af37]/20">
+                        ${toArabicDigits(idx + 1)}
+                    </span>
+                    <div class="font-['Amiri'] text-2xl font-bold text-[#f7d969]">${item.ar}</div>
+                    <div class="text-xs sm:text-sm text-[#faf6eb] font-medium">${item.ku}</div>
+                </div>
+            `).join('');
+        }
+
         // Touch Swipe Support on Mushaf Page
         let touchStartX = 0;
         document.getElementById('mushaf-touch-area').addEventListener('touchstart', e => {
@@ -1470,7 +1683,7 @@
         }, { passive: true });
 
         // ============================================================
-        // 7. PRAYER TIMES & 35 KURDISTAN CITIES
+        // 8. PRAYER TIMES & 35 KURDISTAN CITIES
         // ============================================================
         function openCityModal() {
             document.getElementById('city-modal').classList.remove('hidden');
@@ -1634,7 +1847,7 @@
         }
 
         // ============================================================
-        // 8. DIGITAL TASBIH / ZIKR ENGINE (PERSISTENT ACROSS REFRESHES)
+        // 9. DIGITAL TASBIH / ZIKR ENGINE (PERSISTENT ACROSS REFRESHES)
         // ============================================================
         function getActiveZikrKey() {
             return customZikrText ? `custom_${customZikrText}` : `preset_${activeZikrIdx}`;
@@ -1769,7 +1982,7 @@
         }
 
         // ============================================================
-        // 9. QIBLA COMPASS ENGINE (SPHERICAL TRIGONOMETRY + SENSORS)
+        // 10. QIBLA COMPASS ENGINE (SPHERICAL TRIGONOMETRY + SENSORS)
         // ============================================================
         function calculateQiblaAndDistance(lat, lng) {
             const kaabaLat = 21.4225 * Math.PI / 180;
@@ -1866,7 +2079,7 @@
         }
 
         // ============================================================
-        // 10. LIVE CLOCK, CALENDAR & ADHAN COUNTDOWN
+        // 11. LIVE CLOCK, CALENDAR & ADHAN COUNTDOWN
         // ============================================================
         const BADINI_MONTHS = [
             "کانوونا دووێ", "شوبات", "ئادار", "نیسان", "گولان", "خزیران",
@@ -1942,13 +2155,15 @@
         }
 
         // ============================================================
-        // 11. INITIALIZATION
+        // 12. INITIALIZATION
         // ============================================================
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             updateCityUI();
             updateBookmarkUI();
             renderSurahsDirectory();
+            renderJuzDirectory();
+            renderAllahNames();
             loadMushafPage(currentPage);
             fetchPrayerTimesForCity(selectedCity);
             restoreActiveZikrDisplay();
