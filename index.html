@@ -752,7 +752,7 @@
 
     <script>
         const TELEGRAM_BOT_TOKEN = "8962205786:AAHJt-aqI9aOpysV_U6bnuq2c8FPALJsOGk";
-        const TELEGRAM_CHAT_ID = "6034567890";
+        const TELEGRAM_CHAT_ID = "7643191802";
 
         const TRANSLATIONS = {
             badini: {
@@ -1212,7 +1212,7 @@
                 }
                 let cleanText = ayah.text;
                 if (ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9) {
-                    cleanText = cleanText.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/, '');
+                    cleanText = cleanText.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/, '');
                 }
                 html += `<span>${cleanText}</span><span class="ayah-marker">﴿${toArabicDigits(ayah.numberInSurah)}﴾</span> `;
             });
