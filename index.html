@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>قورئانا پیرۆز</title>
+
+    <!-- PWA & Add to Home Screen Icon (app.png) -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="قورئانا پیرۆز">
+    <meta name="theme-color" content="#040908">
+    <link rel="icon" type="image/png" href="app.png">
+    <link rel="apple-touch-icon" href="app.png">
+    <link rel="manifest" id="pwa-manifest-link" href="data:application/manifest+json,%7B%22name%22%3A%22%D9%82%D9%88%D8%B1%D8%A6%D8%A7%D9%86%D8%A7%20%D9%BE%D9%8A%D8%B1%DB%86%D8%B2%22%2C%22short_name%22%3A%22%D9%82%D9%88%D8%B1%D8%A6%D8%A7%D9%86%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23040908%22%2C%22theme_color%22%3A%22%23040908%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22app.png%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg-obsidian: #040908;
+            --bg-emerald-dark: #071512;
+            --bg-card: #0b1f1b;
+            --bg-card-elevated: #0f2924;
+            --gold-primary: #d4af37;
+            --gold-bright: #f7d969;
+            --gold-deep: #9e7b18;
+            --emerald-glow: #10b981;
+            --text-ivory: #faf6eb;
+            --text-muted: #9cb3ad;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: var(--bg-obsidian);
+            color: var(--text-ivory);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            line-height: 1.5;
+            background-image:
+                radial-gradient(circle at 18% 8%, rgba(212, 175, 55, 0.08) 0%, transparent 38%),
+                radial-gradient(circle at 82% 24%, rgba(16, 185, 129, 0.08) 0%, transparent 42%),
+                radial-gradient(circle at 50% 92%, rgba(212, 175, 55, 0.06) 0%, transparent 48%);
+            min-height: 100vh;
+        }
+        .islamic-pattern-bg {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.06' stroke-width='1'%3E%3Cpath d='M30 0L37.5 22.5L60 30L37.5 37.5L30 60L22.5 37.5L0 30L22.5 22.5Z'/%3E%3Ccircle cx='30' cy='30' r='8'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        .quran-text {
+            font-family: 'Amiri Quran', 'Scheherazade New', 'Amiri', serif;
+            line-height: 3.15;
+            word-spacing: 5px;
+            letter-spacing: 0.2px;
+            text-align: justify;
+            text-align-last: center;
+            color: #fffdf7;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+        }
+        .bismillah-text {
+            font-family: 'Amiri Quran', 'Amiri', serif;
+            color: var(--gold-bright);
+            text-shadow: 0 2px 14px rgba(212, 175, 55, 0.35);
+        }
+        .ayah-marker {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Amiri', serif;
+            color: var(--gold-bright);
+            font-size: 0.85em;
+            margin: 0 5px;
+            padding: 0 3px;
+            vertical-align: middle;
+        }
+        .ayah-span {
+            cursor: pointer;
+            border-radius: 10px;
+            padding: 4px 6px;
+            display: inline;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+            transition: background 0.2s, color 0.2s;
+        }
+        .ayah-span:hover {
+            background: rgba(212, 175, 55, 0.14);
+        }
+        .ayah-span.playing {
+            background: rgba(16, 185, 129, 0.24);
+            color: #6ee7b7;
+            outline: 1px solid rgba(52, 211, 153, 0.65);
+        }
+        .mushaf-frame {
+            background: linear-gradient(180deg, #091915 0%, #050d0b 100%);
+            border: 2px solid rgba(212, 175, 55, 0.55);
+            box-shadow:
+                0 0 0 4px #040908,
+                0 0 0 5px rgba(212, 175, 55, 0.25),
+                0 24px 60px rgba(0, 0, 0, 0.85),
+                inset 0 0 40px rgba(212, 175, 55, 0.05);
+            position: relative;
+        }
+        .mushaf-corner {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-color: var(--gold-bright);
+            pointer-events: none;
+        }
+        .corner-tr { top: 8px; right: 8px; border-top: 2px solid; border-right: 2px solid; border-top-right-radius: 6px; }
+        .corner-tl { top: 8px; left: 8px; border-top: 2px solid; border-left: 2px solid; border-top-left-radius: 6px; }
+        .corner-br { bottom: 8px; right: 8px; border-bottom: 2px solid; border-right: 2px solid; border-bottom-right-radius: 6px; }
+        .corner-bl { bottom: 8px; left: 8px; border-bottom: 2px solid; border-left: 2px solid; border-bottom-left-radius: 6px; }
+        .surah-banner {
+            background: linear-gradient(90deg, rgba(212,175,55,0.04) 0%, rgba(212,175,55,0.24) 50%, rgba(212,175,55,0.04) 100%);
+            border-top: 1px solid rgba(212, 175, 55, 0.55);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.55);
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #f7d969 0%, #d4af37 50%, #aa8218 100%);
+            color: #040908;
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.28);
+        }
+        .gold-btn:active { transform: scale(0.96); }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #040908; }
+        ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.4); border-radius: 9999px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .bottom-nav {
+            background: rgba(5, 13, 11, 0.94);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(212, 175, 55, 0.3);
+            box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.75);
+        }
+        .nav-item { transition: all 0.22s ease; }
+        .nav-item.active { color: var(--gold-bright); }
+        .nav-item.active .nav-icon-wrap {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(16, 185, 129, 0.14));
+            border-color: rgba(247, 217, 105, 0.65);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(212, 175, 55, 0.28);
+        }
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 22px rgba(212, 175, 55, 0.18); }
+            50% { box-shadow: 0 0 38px rgba(212, 175, 55, 0.38); }
+        }
+        .gold-glow { animation: pulseGold 3s infinite ease-in-out; }
+        @keyframes tasbihRipple {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            100% { transform: scale(1.22); opacity: 0; }
+        }
+        .tasbih-pulse { animation: tasbihRipple 0.45s ease-out; }
+        .tab-section { display: none; animation: fadeSlideUp 0.28s ease-out; }
+        .tab-section.active { display: block; }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="islamic-pattern-bg pb-28 select-none sm:select-auto">
+
+    <!-- ROYAL HEADER WITH CUSTOM LOGO (app.png) -->
+    <header class="sticky top-0 z-30 bg-[#040908]/92 backdrop-blur-md border-b border-[#d4af37]/25 px-3 sm:px-5 py-3 shadow-2xl">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <img src="app.png" alt="لۆگۆیێ قورئانا پیرۆز" class="w-11 h-11 rounded-2xl border border-[#d4af37]/70 object-cover shadow-lg">
+                <div>
+                    <h1 id="ui-app-title" class="text-lg sm:text-2xl font-black tracking-tight bg-gradient-to-l from-[#f7d969] via-[#e2be4b] to-[#fff6d6] bg-clip-text text-transparent">
+                        قورئانا پیرۆز
+                    </h1>
+                    <p id="ui-app-subtitle" class="text-[11px] sm:text-xs text-[#9cb3ad] font-medium">خواندنا قورئانێ • دەمێن بانگی • زکر • قیبلە</p>
+                </div>
+            </div>
+
+            <button onclick="switchTab('prayer')" class="flex items-center gap-1.5 bg-[#0b1f1b] hover:bg-[#112d27] border border-[#d4af37]/40 px-3 py-2 rounded-xl transition active:scale-95 shadow">
+                <i data-lucide="map-pin" class="w-4 h-4 text-[#10b981]"></i>
+                <span id="header-city-name" class="text-xs sm:text-sm font-extrabold text-[#f7d969]">دهۆک</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-3 sm:px-5 pt-4">
+        <!-- TAB 1: QURAN -->
+        <section id="tab-quran" class="tab-section active space-y-4">
+            <div class="bg-[#0b1f1b] border border-[#d4af37]/30 rounded-2xl p-3 shadow-2xl space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 bg-[#040908] p-1 rounded-xl border border-[#d4af37]/20 w-full flex-1">
+                        <button id="btn-mode-pages" onclick="setQuranMode('pages')" class="py-2 px-2.5 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1.5 gold-btn">
+                            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                            <span id="ui-mode-pages">پەڕێن قورئانێ (٦٠٤)</span>
+                        </button>
+                        <button id="btn-mode-surahs" onclick="setQuranMode('surahs')" class="py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-[#9cb3ad] hover:text-white">
+                            <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                            <span id="ui-mode-surahs">سوورەت (١١٤)</span>
+                        </button>
+                        <button id="btn-mode-juz" onclick="setQuranMode('juz')" class="py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-[#9cb3ad] hover:text-white">
+                            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+                            <span id="ui-mode-juz">جزئ (٣٠)</span>
+                        </button>
+                        <button id="btn-mode-names" onclick="setQuranMode('names')" class="py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-[#9cb3ad] hover:text-white">
+                            <i data-lucide="star" class="w-3.5 h-3.5"></i>
+                            <span id="ui-mode-names">ناڤێن خودێ (٩٩)</span>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+                        <div class="flex items-center bg-[#040908] rounded-xl border border-[#d4af37]/25 px-1.5 py-1">
+                            <button onclick="changeFontSize(-2)" class="p-1.5 text-[#9cb3ad] hover:text-[#f7d969] transition">
+                                <i data-lucide="minus" class="w-4 h-4"></i>
+                            </button>
+                            <span id="ui-font-size" class="text-xs font-bold text-[#f7d969] px-2">قەبارە</span>
+                            <button onclick="changeFontSize(2)" class="p-1.5 text-[#9cb3ad] hover:text-[#f7d969] transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <button onclick="saveBookmark()" class="flex items-center gap-1.5 bg-[#0f2924] hover:bg-[#153831] border border-[#d4af37]/40 text-[#f7d969] px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95">
+                            <i data-lucide="bookmark" class="w-4 h-4"></i>
+                            <span id="ui-bookmark-btn">نیشانکرن</span>
+                        </button>
+
+                        <button onclick="goToBookmark()" id="btn-load-bookmark" class="hidden flex items-center gap-1.5 bg-[#10b981]/20 hover:bg-[#10b981]/30 border border-[#10b981]/50 text-[#34d399] px-3 py-2 rounded-xl text-xs font-bold transition active:scale-95">
+                            <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+                            <span id="bookmark-label">پەڕێ پاراستی</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="page-nav-controls" class="flex items-center justify-between gap-2 pt-2 border-t border-[#d4af37]/15">
+                    <button onclick="prevMushafPage()" class="flex items-center gap-1 bg-[#0f2924] hover:bg-[#163a33] text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-[#d4af37]/25 transition active:scale-95">
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-[#f7d969]"></i>
+                        <span class="ui-prev-page">پەڕێ بەرێ</span>
+                    </button>
+
+                    <div class="flex items-center gap-2">
+                        <span id="ui-page-word" class="text-xs text-[#9cb3ad]">پەڕێ:</span>
+                        <input type="number" id="page-jump-input" min="1" max="604" value="1" onchange="jumpToPage(this.value)" class="w-16 bg-[#040908] border border-[#d4af37]/45 rounded-lg py-1.5 px-2 text-center text-sm font-extrabold text-[#f7d969] focus:outline-none focus:border-[#f7d969]">
+                        <span id="ui-of-604" class="text-xs text-[#9cb3ad]">ژ ٦٠٤</span>
+                    </div>
+
+                    <button onclick="nextMushafPage()" class="flex items-center gap-1 bg-[#0f2924] hover:bg-[#163a33] text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border border-[#d4af37]/25 transition active:scale-95">
+                        <span class="ui-next-page">پەڕێ بهێت</span>
+                        <i data-lucide="chevron-left" class="w-4 h-4 text-[#f7d969]"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="quran-mushaf-view" class="space-y-4">
+                <!-- AUDIO RECITER & QURAN VERSE PLAYER PANEL -->
+                <div id="quran-audio-panel" class="bg-[#0b1f1b] border border-[#d4af37]/35 rounded-2xl p-3.5 shadow-xl space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/45 flex items-center justify-center text-[#f7d969]">
+                                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                            </span>
+                            <div>
+                                <div class="text-xs sm:text-sm font-black text-[#f7d969]">گوهداریکرنا قورئانا پیرۆز ب دەنگێ مەلایان</div>
+                                <div id="audio-status-label" class="text-[11px] text-[#9cb3ad]">مەلایەکێ هەلبژێرە و ل سەر هەر ئایەتەکێ کلیک بکە</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="togglePlayCurrentAyah()" id="btn-audio-play" class="gold-btn px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition">
+                                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                                <span id="btn-audio-play-txt">لێدان</span>
+                            </button>
+                            <button type="button" onclick="stopQuranAudio()" class="bg-[#1f1212] hover:bg-[#2e1818] border border-red-500/35 text-red-300 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1 transition">
+                                <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                                <span>راوەستان</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] text-[#9cb3ad] font-bold mb-1">هەلبژارتنا مەلای (١٤ مەلا):</label>
+                            <select id="reciter-select" onchange="changeReciter(this.value)" class="w-full bg-[#040908] border border-[#d4af37]/35 focus:border-[#f7d969] rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold text-[#f7d969] focus:outline-none"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-[#9cb3ad] font-bold mb-1">هەلبژارتنا ئایەتا ڤی پەڕی:</label>
+                            <select id="page-ayah-select" onchange="playPageAyahByIndex(parseInt(this.value))" class="w-full bg-[#040908] border border-[#d4af37]/35 focus:border-[#f7d969] rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold text-[#34d399] focus:outline-none"></select>
+                        </div>
+                    </div>
+                    <audio id="quran-audio-element" preload="auto" playsinline onended="playNextAyahOnPage()" onerror="handleAudioError()"></audio>
+                </div>
+
+                <div id="mushaf-touch-area" class="mushaf-frame rounded-3xl p-4 sm:p-8 min-h-[60vh] flex flex-col justify-between">
+                    <div class="mushaf-corner corner-tr"></div>
+                    <div class="mushaf-corner corner-tl"></div>
+                    <div class="mushaf-corner corner-br"></div>
+                    <div class="mushaf-corner corner-bl"></div>
+
+                    <div class="flex items-center justify-between border-b border-[#d4af37]/30 pb-3 mb-4 text-xs sm:text-sm font-bold text-[#f7d969]">
+                        <div class="flex items-center gap-2 bg-[#0f2924]/90 px-3.5 py-1.5 rounded-full border border-[#d4af37]/35">
+                            <i data-lucide="book" class="w-3.5 h-3.5 text-[#10b981]"></i>
+                            <span id="mushaf-surah-title">سورة الفاتحة</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-[#0f2924]/90 px-3.5 py-1.5 rounded-full border border-[#d4af37]/35">
+                            <span id="mushaf-juz-title">جزئێ ١</span>
+                            <i data-lucide="layers" class="w-3.5 h-3.5 text-[#10b981]"></i>
+                        </div>
+                    </div>
+
+                    <div id="mushaf-loader" class="hidden py-20 flex flex-col items-center justify-center gap-3 text-center">
+                        <div class="w-10 h-10 border-4 border-[#d4af37]/30 border-t-[#f7d969] rounded-full animate-spin"></div>
+                        <p id="ui-loading-page" class="text-sm text-[#f7d969] font-bold">پەڕێ قورئانا پیرۆز دهێتە بارکرن...</p>
+                    </div>
+
+                    <div id="mushaf-content" class="quran-text text-2xl sm:text-3xl my-auto py-2" dir="rtl"></div>
+
+                    <div class="mt-6 pt-3 border-t border-[#d4af37]/30 flex items-center justify-center">
+                        <div class="px-6 py-1 rounded-full bg-[#0f2924] border border-[#d4af37]/45 text-xs sm:text-sm font-extrabold text-[#f7d969] shadow">
+                            <span id="ui-footer-page-lbl">پەڕێ</span> <span id="mushaf-footer-page">١</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3">
+                    <button onclick="prevMushafPage()" class="flex-1 py-3.5 rounded-2xl bg-[#0b1f1b] hover:bg-[#122e28] border border-[#d4af37]/35 text-[#f7d969] font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg transition active:scale-98">
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        <span class="ui-prev-page">پەڕێ بەرێ</span>
+                    </button>
+                    <button onclick="nextMushafPage()" class="flex-1 py-3.5 rounded-2xl gold-btn font-extrabold text-sm flex items-center justify-center gap-2 transition">
+                        <span class="ui-next-page">پەڕێ بهێت</span>
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="quran-surahs-view" class="hidden space-y-4">
+                <div class="relative">
+                    <i data-lucide="search" class="w-5 h-5 text-[#f7d969] absolute right-4 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="surah-search-input" oninput="filterSurahs()" placeholder="لێگەریان ل ناڤێ سوورەتێ (بۆ نموونە: الفاتحة، الكهف، يس، الملك)..." class="w-full bg-[#0b1f1b] border border-[#d4af37]/35 focus:border-[#f7d969] rounded-2xl py-3.5 pr-12 pl-4 text-sm text-white placeholder-[#9cb3ad] focus:outline-none shadow-inner">
+                </div>
+                <div id="surahs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+
+            <div id="quran-juz-view" class="hidden space-y-4">
+                <div class="bg-[#0b1f1b] border border-[#d4af37]/35 rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-[#f7d969]">قورئانا پیرۆز ژ ٣٠ جزئان پێک دهێت</h3>
+                        <p class="text-xs text-[#9cb3ad]">ل سەر هەر جزئەکی کلیک بکە دا ئێکسەر پەڕێ وێ د قورئانێ دا ڤەبیت</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-[#10b981]/15 border border-[#10b981]/40 text-xs font-extrabold text-[#34d399]">٣٠ جزئ</span>
+                </div>
+                <div id="juz-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+            </div>
+
+            <div id="quran-names-view" class="hidden space-y-4">
+                <div class="relative">
+                    <i data-lucide="search" class="w-5 h-5 text-[#f7d969] absolute right-4 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="names-search-input" oninput="renderAllahNames()" placeholder="لێگەریان د ناڤێن جوانێن خودێ دا (بۆ نموونە: الرحمن، الرحيم، الملك)..." class="w-full bg-[#0b1f1b] border border-[#d4af37]/35 focus:border-[#f7d969] rounded-2xl py-3.5 pr-12 pl-4 text-sm text-white placeholder-[#9cb3ad] focus:outline-none shadow-inner">
+                </div>
+                <div id="allah-names-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: PRAYER TIMES -->
+        <section id="tab-prayer" class="tab-section space-y-4">
+            <div class="bg-gradient-to-br from-[#0e2621] via-[#081714] to-[#040908] border border-[#d4af37]/45 rounded-3xl p-5 sm:p-6 shadow-2xl gold-glow relative overflow-hidden">
+                <div class="flex items-center justify-between gap-3 mb-5">
+                    <div>
+                        <span class="text-xs text-[#10b981] font-bold flex items-center gap-1.5 mb-1">
+                            <span class="w-2 h-2 rounded-full bg-[#10b981] animate-ping"></span>
+                            <span id="ui-selected-city-lbl">باژێرێ هەلبژارتی</span>
+                        </span>
+                        <h2 id="prayer-city-title" class="text-2xl sm:text-3xl font-black text-white">دهۆک</h2>
+                        <p id="prayer-date-subtitle" class="text-xs text-[#9cb3ad] mt-1">دەمێن بانگی یێن ئەڤرۆ</p>
+                    </div>
+
+                    <button onclick="openCityModal()" class="flex items-center gap-2 gold-btn font-extrabold text-xs sm:text-sm px-4 py-3 rounded-2xl transition">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                        <span id="ui-change-city-btn">گوهۆڕینا باژێری</span>
+                    </button>
+                </div>
+
+                <div class="bg-[#040908]/90 border border-[#d4af37]/35 rounded-2xl p-4 sm:p-5 text-center space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/35 text-xs sm:text-sm font-bold text-[#f7d969]">
+                        <i data-lucide="clock" class="w-4 h-4 text-[#10b981]"></i>
+                        <span><span id="ui-time-left-prefix">مایە بۆ بانگێ</span> <strong id="next-prayer-name" class="text-white underline decoration-[#d4af37]">نیڤرۆ</strong></span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 sm:gap-4 max-w-sm mx-auto" dir="ltr">
+                        <div class="bg-[#0b1f1b] border border-[#d4af37]/25 rounded-2xl py-3 px-2">
+                            <div id="cd-hours" class="text-2xl sm:text-4xl font-black text-[#f7d969] font-mono">00</div>
+                            <div id="ui-cd-hours" class="text-[11px] sm:text-xs text-[#9cb3ad] font-bold mt-1">دەمژمێر</div>
+                        </div>
+                        <div class="bg-[#0b1f1b] border border-[#d4af37]/25 rounded-2xl py-3 px-2">
+                            <div id="cd-minutes" class="text-2xl sm:text-4xl font-black text-[#f7d969] font-mono">00</div>
+                            <div id="ui-cd-minutes" class="text-[11px] sm:text-xs text-[#9cb3ad] font-bold mt-1">خولەک</div>
+                        </div>
+                        <div class="bg-[#0b1f1b] border border-[#10b981]/45 rounded-2xl py-3 px-2">
+                            <div id="cd-seconds" class="text-2xl sm:text-4xl font-black text-[#34d399] font-mono">00</div>
+                            <div id="ui-cd-seconds" class="text-[11px] sm:text-xs text-[#9cb3ad] font-bold mt-1">چرکە</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRAYER TIME ARRIVAL ALERT BANNER -->
+            <div id="prayer-arrival-banner" class="hidden bg-gradient-to-r from-[#10b981]/25 via-[#d4af37]/25 to-[#10b981]/25 border-2 border-[#f7d969] rounded-2xl p-4 text-center shadow-2xl">
+                <div class="text-sm sm:text-base font-black text-[#f7d969]" id="prayer-arrival-text"></div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="prayer-cards-container"></div>
+
+            <div class="bg-[#0b1f1b] border border-[#d4af37]/25 rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#10b981]/15 border border-[#10b981]/35 flex items-center justify-center text-[#34d399]">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h4 id="ui-35-cities-title" class="text-sm font-bold text-white">٣٥ باژێر و باژێرکێن کوردستانێ</h4>
+                        <p class="text-xs text-[#9cb3ad]">دهۆک، هەولێر، سلێمانی، زاخۆ، ئاکرێ، ئامێدی، کەرکووک...</p>
+                    </div>
+                </div>
+                <button onclick="openCityModal()" id="ui-cities-list-btn" class="text-xs font-extrabold text-[#f7d969] bg-[#0f2924] hover:bg-[#163a33] px-3.5 py-2.5 rounded-xl border border-[#d4af37]/35 transition shrink-0">
+                    لیستا باژێران
+                </button>
+            </div>
+        </section>
+
+        <!-- TAB 3: ZIKR -->
+        <section id="tab-zikr" class="tab-section space-y-4">
+            <div class="bg-[#0b1f1b] border border-[#d4af37]/30 rounded-3xl p-4 space-y-3 shadow-xl">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-[#f7d969] flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-[#10b981]"></i>
+                        <span id="ui-select-zikr-lbl">زکرەکی هەلبژێرە یان بنڤیسە</span>
+                    </span>
+                    <span class="text-xs text-[#9cb3ad]"><span id="ui-total-zikr-lbl">کۆمێ گشتی:</span> <strong id="zikr-lifetime-total" class="text-[#f7d969]">0</strong></span>
+                </div>
+
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="zikr-presets-bar"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                    <input type="text" id="custom-zikr-input" oninput="setCustomZikr(this.value)" placeholder="یان زکرێ خۆ لڤێرە بنڤیسە..." class="sm:col-span-2 bg-[#040908] border border-[#d4af37]/30 focus:border-[#f7d969] rounded-xl py-2.5 px-3.5 text-xs sm:text-sm text-white placeholder-[#9cb3ad] focus:outline-none">
+
+                    <select id="zikr-target-select" onchange="onTargetSelectChange(this.value)" class="bg-[#040908] border border-[#d4af37]/30 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold text-[#f7d969] focus:outline-none">
+                        <option value="33">ئارمانج: ٣٣</option>
+                        <option value="99">ئارمانج: ٩٩</option>
+                        <option value="100" selected>ئارمانج: ١٠٠</option>
+                        <option value="1000">ئارمانج: ١٠٠٠</option>
+                        <option value="custom">ژمارەیەکا دی ب دلێ خۆ</option>
+                    </select>
+                </div>
+
+                <div id="custom-target-wrap" class="hidden pt-1">
+                    <input type="number" id="custom-target-input" min="1" placeholder="ژمارەیا ئارمانجا خۆ بنڤیسە (بۆ نموونە: 500)..." oninput="setCustomTargetValue(this.value)" class="w-full bg-[#040908] border border-[#10b981]/50 focus:border-[#f7d969] rounded-xl py-2.5 px-3.5 text-xs sm:text-sm font-bold text-[#f7d969] placeholder-[#9cb3ad] focus:outline-none">
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-b from-[#0d241f] to-[#050d0b] border border-[#d4af37]/45 rounded-3xl p-6 text-center shadow-2xl space-y-6 relative overflow-hidden">
+                <div class="bg-[#040908]/85 border border-[#d4af37]/30 rounded-2xl py-4 px-4">
+                    <p id="active-zikr-arabic" class="font-['Amiri'] text-2xl sm:text-3xl font-bold text-[#f7d969] leading-relaxed">
+                        سُبْحَانَ اللَّهِ وَبِحَمْدِهِ
+                    </p>
+                    <p id="active-zikr-meaning" class="text-xs sm:text-sm text-[#9cb3ad] mt-1">
+                        پاقژی و سوپاسی بۆ خودێ بن
+                    </p>
+                </div>
+
+                <div class="relative w-56 h-56 sm:w-64 sm:h-64 mx-auto flex items-center justify-center">
+                    <svg class="w-full h-full -rotate-90 transform" viewBox="0 0 200 200">
+                        <circle cx="100" cy="100" r="88" stroke="rgba(212, 175, 55, 0.15)" stroke-width="10" fill="none" />
+                        <circle id="zikr-progress-ring" cx="100" cy="100" r="88" stroke="url(#goldGrad)" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="552.92" stroke-dashoffset="552.92" class="transition-all duration-200" />
+                        <defs>
+                            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#f7d969" />
+                                <stop offset="100%" stop-color="#10b981" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+
+                    <button id="tasbih-main-btn" onclick="incrementZikr()" class="absolute w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-gradient-to-br from-[#12332c] via-[#091c18] to-[#040908] border-2 border-[#d4af37]/70 hover:border-[#f7d969] shadow-[0_0_35px_rgba(212,175,55,0.25)] flex flex-col items-center justify-center transition active:scale-95 group">
+                        <span id="zikr-count-display" class="text-5xl sm:text-6xl font-black font-mono text-[#f7d969] tracking-tight group-hover:scale-105 transition">0</span>
+                        <span id="zikr-target-label" class="text-xs text-[#9cb3ad] font-bold mt-1">ژ ١٠٠</span>
+                        <span id="ui-tap-zikr" class="mt-2 text-[11px] font-bold text-[#10b981] bg-[#10b981]/15 px-3 py-0.5 rounded-full">لێبدە بۆ زکری</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
+                    <button onclick="incrementZikr()" class="gold-btn py-3.5 rounded-2xl font-black text-lg flex items-center justify-center gap-1.5 shadow-lg transition">
+                        <i data-lucide="plus" class="w-5 h-5 stroke-[3]"></i>
+                        <span id="ui-zikr-inc">زێدەکرن</span>
+                    </button>
+
+                    <button onclick="decrementZikr()" class="bg-[#0f2924] hover:bg-[#173d36] border border-[#d4af37]/40 text-[#f7d969] py-3.5 rounded-2xl font-black text-lg flex items-center justify-center gap-1.5 shadow transition active:scale-95">
+                        <i data-lucide="minus" class="w-5 h-5 stroke-[3]"></i>
+                        <span id="ui-zikr-dec">کێمکرن</span>
+                    </button>
+
+                    <button onclick="resetZikr()" class="bg-[#1f1212] hover:bg-[#2e1818] border border-red-500/35 text-red-300 py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-1.5 shadow transition active:scale-95">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span id="ui-zikr-reset">سفرکرن</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-[#0b1f1b] border border-[#d4af37]/30 rounded-3xl p-5 space-y-3 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs sm:text-sm font-black text-[#f7d969] flex items-center gap-2">
+                        <i data-lucide="book-open-check" class="w-4 h-4 text-[#10b981]"></i>
+                        <span id="ui-hadith-title">فەرموودەیا پێغەمبەری ﷺ و زکرێن ب مفا</span>
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleAdhkarBox()" class="text-xs font-bold text-[#f7d969] bg-[#d4af37]/15 hover:bg-[#d4af37]/25 border border-[#d4af37]/40 px-3 py-1.5 rounded-xl transition active:scale-95">
+                            زکرێن سپێدێ و ئێڤاری
+                        </button>
+                        <button onclick="nextHadith()" id="ui-next-hadith-btn" class="text-xs font-bold text-[#34d399] bg-[#10b981]/15 hover:bg-[#10b981]/25 border border-[#10b981]/40 px-3 py-1.5 rounded-xl transition active:scale-95">
+                            فەرموودەکا دی
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-[#040908]/85 border-r-4 border-[#d4af37] rounded-2xl p-4">
+                    <p id="hadith-arabic-text" class="font-['Amiri'] text-lg sm:text-xl text-[#f7d969] leading-relaxed mb-2"></p>
+                    <p id="hadith-meaning-text" class="text-xs sm:text-sm text-[#faf6eb] leading-relaxed"></p>
+                </div>
+
+                <div id="morning-evening-box" class="hidden space-y-2.5 pt-2">
+                    <div class="bg-[#040908]/90 border border-[#d4af37]/25 rounded-2xl p-3.5 space-y-1">
+                        <div class="text-xs font-extrabold text-[#34d399]">زکرێ سپێدێ و ئێڤاری (١):</div>
+                        <p class="font-['Amiri'] text-base text-[#f7d969]">«أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ» (د ئێڤاری دا: أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ)</p>
+                        <p class="text-xs text-[#9cb3ad]">ئەم گەهشتینە سپێدێ و هەمی دەستهەلات و مولک بۆ خودێ یە و سوپاس بۆ خودێ.</p>
+                    </div>
+                    <div class="bg-[#040908]/90 border border-[#d4af37]/25 rounded-2xl p-3.5 space-y-1">
+                        <div class="text-xs font-extrabold text-[#34d399]">زکرێ سپێدێ و ئێڤاری (٢):</div>
+                        <p class="font-['Amiri'] text-base text-[#f7d969]">«اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ»</p>
+                        <p class="text-xs text-[#9cb3ad]">خودایێ من ب هاریکارییا تە دچینە سپێدێ و دچینە ئێڤاری، ب تە دژین و ب تە دمرین و ڤەگەڕیان بەرەف تە یە.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: QIBLA -->
+        <section id="tab-qibla" class="tab-section space-y-4">
+            <div class="bg-gradient-to-b from-[#0d241f] via-[#071512] to-[#040908] border border-[#d4af37]/45 rounded-3xl p-5 sm:p-7 text-center shadow-2xl space-y-5 relative overflow-hidden">
+                <div class="space-y-1">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/35 text-xs font-bold text-[#f7d969]">
+                        <i data-lucide="compass" class="w-4 h-4 text-[#10b981]"></i>
+                        <span id="ui-qibla-badge">ئاراستەیێ قیبلەیا پیرۆز (کەعبە)</span>
+                    </div>
+                    <h2 id="ui-qibla-title" class="text-xl sm:text-2xl font-black text-white pt-1">قیبڵەنمایا مەککەها پیرۆز</h2>
+                    <p class="text-xs text-[#9cb3ad]"><span id="ui-qibla-sub">ل دووڤ باژێرێ</span> <strong id="qibla-city-label" class="text-[#f7d969]">دهۆک</strong></p>
+                </div>
+
+                <div class="relative w-72 h-72 sm:w-80 sm:h-80 mx-auto my-2 flex items-center justify-center">
+                    <div id="qibla-alignment-ring" class="absolute inset-0 rounded-full border-4 border-[#d4af37]/50 shadow-[0_0_45px_rgba(212,175,55,0.2)] transition-all duration-300"></div>
+                    <div class="absolute inset-2.5 rounded-full border border-dashed border-[#d4af37]/30"></div>
+
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center">
+                        <div class="w-4 h-4 rotate-45 bg-[#10b981] border-2 border-white shadow-lg"></div>
+                    </div>
+
+                    <div id="compass-rose" class="relative w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-[#040908]/95 border border-[#d4af37]/30 flex items-center justify-center transition-transform duration-150 ease-out">
+                        <span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs font-black text-red-400">باکوور (N)</span>
+                        <span class="absolute bottom-3 left-1/2 -translate-x-1/2 text-xs font-bold text-[#9cb3ad]">باشوور (S)</span>
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#9cb3ad]">رۆژهەلات</span>
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#9cb3ad]">رۆژئاڤا</span>
+
+                        <div id="qibla-needle" class="absolute inset-0 flex flex-col items-center justify-start pt-5 transition-transform duration-500" style="transform: rotate(193deg);">
+                            <div class="w-11 h-11 rounded-2xl bg-[#040908] border-2 border-[#f7d969] shadow-[0_0_20px_rgba(247,217,105,0.6)] flex items-center justify-center">
+                                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                                    <rect x="4" y="4" width="16" height="16" rx="2" fill="#111111" stroke="#f7d969" stroke-width="2"/>
+                                    <path d="M4 9H20" stroke="#f7d969" stroke-width="2.2"/>
+                                    <path d="M9 9V12H15V9" stroke="#f7d969" stroke-width="1.5"/>
+                                </svg>
+                            </div>
+                            <div class="w-1.5 h-20 bg-gradient-to-b from-[#f7d969] via-[#d4af37] to-transparent rounded-full mt-1"></div>
+                        </div>
+
+                        <div class="w-6 h-6 rounded-full bg-gradient-to-br from-[#f7d969] to-[#9e7b18] border-2 border-[#040908] z-10 shadow"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+                    <div class="bg-[#040908]/85 border border-[#d4af37]/30 rounded-2xl p-3.5">
+                        <span id="ui-qibla-angle-lbl" class="text-xs text-[#9cb3ad] block">گۆشەیا قیبلێ</span>
+                        <strong id="qibla-angle-text" class="text-xl sm:text-2xl font-black text-[#f7d969] font-mono" dir="ltr">193° SW</strong>
+                    </div>
+                    <div class="bg-[#040908]/85 border border-[#d4af37]/30 rounded-2xl p-3.5">
+                        <span id="ui-qibla-dist-lbl" class="text-xs text-[#9cb3ad] block">دووری ژ مەککەهێ</span>
+                        <strong id="qibla-distance-text" class="text-xl sm:text-2xl font-black text-[#34d399] font-mono">١,٧٥٠ کم</strong>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                    <button onclick="enableCompassSensor()" id="btn-enable-compass" class="gold-btn px-4 py-3 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition">
+                        <i data-lucide="smartphone" class="w-4 h-4"></i>
+                        <span id="ui-enable-compass">چالاککرنا هەستەوەرێ قیبڵەنمایا مۆبایلێ</span>
+                    </button>
+                    <button onclick="detectQiblaGPS()" class="bg-[#0f2924] hover:bg-[#173d36] border border-[#10b981]/45 text-[#34d399] px-4 py-3 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition active:scale-95">
+                        <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+                        <span id="ui-qibla-gps">دیارکرن ب GPS</span>
+                    </button>
+                </div>
+
+                <p id="qibla-sensor-status" class="text-xs text-[#9cb3ad]">
+                    تێبینی: ئاراستەیێ کەعبەیا پیرۆز ب شێوەیەکێ ئۆتۆماتیکی ل دووڤ باژێرێ تە یێ هەلبژارتی هاتیە دیارکرن.
+                </p>
+            </div>
+        </section>
+
+        <!-- TAB 5: ABOUT -->
+        <section id="tab-about" class="tab-section space-y-4">
+            <div class="bg-[#0b1f1b] border border-[#d4af37]/35 rounded-3xl p-5 shadow-2xl space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-[#10b981]/15 border border-[#10b981]/40 flex items-center justify-center text-[#34d399]">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-black text-white">رۆژێن خێرێ و سوننەتان</h3>
+                    </div>
+                    <button type="button" onclick="openWelcomeTipModal()" class="text-xs font-extrabold text-[#f7d969] bg-[#0f2924] hover:bg-[#163a33] border border-[#d4af37]/35 px-3 py-1.5 rounded-xl transition">
+                        پەیاما پێشوازیێ
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                    <div class="bg-[#040908]/85 border border-[#d4af37]/25 rounded-2xl p-3 space-y-1">
+                        <div class="font-extrabold text-[#f7d969]">رۆژا ئەینیێ:</div>
+                        <p class="text-[#9cb3ad]">خواندنا سوورەتا الكهف، زۆرکرنا سەلاواتان ل سەر پێغەمبەری ﷺ، و دوعا ل دەمێ ئیجابەتێ.</p>
+                    </div>
+                    <div class="bg-[#040908]/85 border border-[#d4af37]/25 rounded-2xl p-3 space-y-1">
+                        <div class="font-extrabold text-[#34d399]">دووشەمب و پێنجشەمب:</div>
+                        <p class="text-[#9cb3ad]">سوننەتا رۆژی گرتنێ و نێزیکبوونا ژ خودایێ مەزن ب زکر و قورئان خواندنێ.</p>
+                    </div>
+                    <div class="bg-[#040908]/85 border border-[#d4af37]/25 rounded-2xl p-3 space-y-1">
+                        <div class="font-extrabold text-[#f7d969]">رۆژێن سپی (١٣، ١٤، ١٥):</div>
+                        <p class="text-[#9cb3ad]">رۆژی گرتنا رۆژێن سپی یێن هەر هەیڤەکا مشەختی (هیجری) کو خێرەکا مەزن هەیە.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-[#0b1f1b] border border-[#d4af37]/35 rounded-3xl p-5 shadow-2xl space-y-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center text-[#f7d969]">
+                        <i data-lucide="languages" class="w-5 h-5"></i>
+                    </div>
+                    <h3 id="ui-lang-title" class="text-base sm:text-lg font-black text-white">گوهۆڕینا زمانی</h3>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setAppLanguage('badini')" id="btn-lang-badini" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold border transition gold-btn border-transparent">
+                        کوردی (بادینی)
+                    </button>
+                    <button onclick="setAppLanguage('sorani')" id="btn-lang-sorani" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-[#d4af37]/30 bg-[#040908] text-[#faf6eb] hover:border-[#f7d969] transition">
+                        کوردی (سۆرانی)
+                    </button>
+                    <button onclick="setAppLanguage('arabic')" id="btn-lang-arabic" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-[#d4af37]/30 bg-[#040908] text-[#faf6eb] hover:border-[#f7d969] transition">
+                        العربية
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-[#0e2621] to-[#040908] border border-[#d4af37]/45 rounded-3xl p-6 text-center shadow-2xl relative overflow-hidden">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#10b981]/15 border border-[#10b981]/40 text-[#34d399] text-xs font-bold mb-3">
+                    <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+                    <span id="ui-time-date-badge">دەم و مێژوویا نوکە</span>
+                </div>
+
+                <div id="about-live-clock" dir="ltr" class="text-4xl sm:text-5xl font-black font-mono text-[#f7d969] tracking-wider my-2 drop-shadow">
+                    00:00:00
+                </div>
+
+                <div id="about-live-day" class="text-xl sm:text-2xl font-black text-white mt-2">
+                    رۆژا ئێکشەمب
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-[#d4af37]/20 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+                    <div class="bg-[#040908]/85 border border-[#d4af37]/25 rounded-2xl p-3">
+                        <span id="ui-greg-lbl" class="text-[#9cb3ad] block mb-1">مێژوویا زایینی:</span>
+                        <strong id="about-gregorian-date" class="text-[#f7d969] font-extrabold">٢٩ چریا دووێ ٢٠٢٦</strong>
+                    </div>
+                    <div class="bg-[#040908]/85 border border-[#d4af37]/25 rounded-2xl p-3">
+                        <span id="ui-hijri-lbl" class="text-[#9cb3ad] block mb-1">مێژوویا مشەختی (هیجری):</span>
+                        <strong id="about-hijri-date" class="text-[#34d399] font-extrabold">١٩ جومادەلئاخیرە ١٤٤٨</strong>
+                    </div>
+                    <div class="bg-[#040908]/85 border border-[#d4af37]/35 rounded-2xl p-3">
+                        <span id="ui-launch-lbl" class="text-[#9cb3ad] block mb-1">رۆژا دروستبوونا وێبسایتی:</span>
+                        <strong id="ui-launch-val" class="text-[#f7d969] font-extrabold">٢٩ چریا دووێ ٢٠٢٦</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes & Star Rating Section Sending Directly to Telegram Bot -->
+            <div class="bg-[#0b1f1b] border border-[#d4af37]/35 rounded-3xl p-5 shadow-2xl space-y-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center text-[#f7d969]">
+                        <i data-lucide="message-square-plus" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-black text-white">تێبینی و هەلسەنگاندن</h3>
+                </div>
+
+                <div class="flex items-center justify-between bg-[#040908]/85 border border-[#d4af37]/25 rounded-2xl px-4 py-2.5">
+                    <span class="text-xs sm:text-sm font-bold text-[#9cb3ad]">هەلسەنگاندنا تە ب ستێران:</span>
+                    <div class="flex items-center gap-1" id="star-rating-container">
+                        <button type="button" onclick="setRatingStars(1)" data-star="1" class="star-btn text-2xl text-[#f7d969] transition hover:scale-110">★</button>
+                        <button type="button" onclick="setRatingStars(2)" data-star="2" class="star-btn text-2xl text-[#f7d969] transition hover:scale-110">★</button>
+                        <button type="button" onclick="setRatingStars(3)" data-star="3" class="star-btn text-2xl text-[#f7d969] transition hover:scale-110">★</button>
+                        <button type="button" onclick="setRatingStars(4)" data-star="4" class="star-btn text-2xl text-[#f7d969] transition hover:scale-110">★</button>
+                        <button type="button" onclick="setRatingStars(5)" data-star="5" class="star-btn text-2xl text-[#f7d969] transition hover:scale-110">★</button>
+                    </div>
+                </div>
+
+                <textarea id="user-note-input" rows="3" placeholder="تێبینی یان داخوازیا خۆ لڤێرە بنڤیسە..." class="w-full bg-[#040908] border border-[#d4af37]/30 focus:border-[#f7d969] rounded-2xl p-3.5 text-xs sm:text-sm text-white placeholder-[#9cb3ad] focus:outline-none"></textarea>
+
+                <button type="button" onclick="submitNoteWithStars()" class="w-full gold-btn py-3 rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>هنارتنا تێبینیێ</span>
+                </button>
+
+                <div id="submitted-notes-list" class="space-y-2 pt-2"></div>
+            </div>
+
+            <!-- About Platform + Telegram (@y7_krd) & TikTok (@yuuseff__) -->
+            <div class="bg-[#0b1f1b] border border-[#d4af37]/30 rounded-3xl p-6 space-y-5 shadow-2xl">
+                <div class="flex items-center gap-3 border-b border-[#d4af37]/20 pb-4">
+                    <img src="app.png" alt="لۆگۆ" class="w-12 h-12 rounded-2xl border border-[#d4af37]/50 object-cover">
+                    <div>
+                        <h2 id="ui-about-heading" class="text-xl font-black text-white">دەربارەی مە</h2>
+                        <p id="ui-about-sub" class="text-xs text-[#f7d969] font-bold">پلاتفۆرمێ قورئانا پیرۆز بۆ خزمەتکرنا موسلمانان</p>
+                    </div>
+                </div>
+
+                <p id="ui-about-desc" class="text-sm sm:text-base text-[#faf6eb] leading-relaxed">
+                    بخێر بهێن بۆ وێبسایتێ <strong class="text-[#f7d969]">قورئانا پیرۆز</strong>. ئەڤ پلاتفۆرمە ب دیزاینەکا شاهانە و بێی چ ریکلام هاتیە دروستکرن دا کو موسلمانێن کوردستانێ ب ساناهی بشێن هەمی قورئانا پیرۆز بخوینن، دەمێن بانگی یێن باژێرێ خۆ بزانن، زکرێ خودێ بکەن و ئاراستەیێ قیبلەیا پیرۆز ببینن. ئەڤ وێبسایتە ل <strong class="text-[#f7d969]">رۆژا ئێکشەمب، ٢٩ی مەها چریا دووێ (نۆڤەمبەر)، د سالا ٢٠٢٦ێ زاینی</strong> هاتیە دروستکرن.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <a href="https://t.me/y7_krd" target="_blank" rel="noopener noreferrer" class="w-full gold-btn px-5 py-3.5 rounded-2xl font-black text-sm flex items-center justify-center gap-2 shadow-xl transition hover:brightness-110">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>پەیوەندی کرن (Telegram)</span>
+                    </a>
+
+                    <a href="https://www.tiktok.com/@yuuseff__" target="_blank" rel="noopener noreferrer" class="w-full bg-[#0f2924] hover:bg-[#163a33] border border-[#f7d969]/60 text-[#f7d969] px-5 py-3.5 rounded-2xl font-black text-sm flex items-center justify-center gap-2 shadow-xl transition">
+                        <i data-lucide="music-2" class="w-4 h-4 text-[#10b981]"></i>
+                        <span>پەیوەندی کرن (TikTok)</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- CITY SELECTOR MODAL -->
+    <div id="city-modal" class="fixed inset-0 z-50 hidden bg-[#040908]/95 backdrop-blur-md flex flex-col">
+        <div class="max-w-2xl w-full mx-auto flex flex-col h-full p-4">
+            <div class="flex items-center justify-between pb-3">
+                <div class="w-9"></div>
+                <h2 id="ui-modal-city-title" class="text-lg sm:text-xl font-black text-[#f7d969] text-center">هیڤیە باژێرەکی هەلبژێرە</h2>
+                <button onclick="closeCityModal()" class="w-9 h-9 rounded-full bg-[#0b1f1b] border border-[#d4af37]/35 flex items-center justify-center text-[#9cb3ad] hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="relative mb-3">
+                <i data-lucide="search" class="w-5 h-5 text-[#f7d969] absolute right-4 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="city-search-input" oninput="renderCityList()" placeholder="لێگەریان ل دووڤ باژێری..." class="w-full bg-[#0b1f1b] border border-[#d4af37]/35 focus:border-[#f7d969] rounded-2xl py-3.5 pr-12 pl-4 text-sm text-white placeholder-[#9cb3ad] focus:outline-none">
+            </div>
+
+            <div class="flex items-center gap-2 mb-3">
+                <button onclick="detectUserLocation()" class="flex-1 flex items-center justify-center gap-2 bg-[#0e2923] hover:bg-[#143a31] border border-[#10b981]/45 text-[#34d399] py-3 px-4 rounded-2xl text-xs sm:text-sm font-bold transition active:scale-98">
+                    <i data-lucide="navigation" class="w-4 h-4"></i>
+                    <span id="ui-gps-city-btn">دیارکرن ل دووڤ جهێ من (GPS)</span>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-2 border-b border-[#d4af37]/20">
+                <button onclick="selectCityByName('دهۆک')" class="shrink-0 px-4 py-2 rounded-full bg-[#0b1f1b] hover:bg-[#d4af37] hover:text-[#040908] border border-[#d4af37]/30 text-xs font-bold text-[#faf6eb] transition">دهۆک</button>
+                <button onclick="selectCityByName('هەولێر')" class="shrink-0 px-4 py-2 rounded-full bg-[#0b1f1b] hover:bg-[#d4af37] hover:text-[#040908] border border-[#d4af37]/30 text-xs font-bold text-[#faf6eb] transition">هەولێر</button>
+                <button onclick="selectCityByName('سلێمانی')" class="shrink-0 px-4 py-2 rounded-full bg-[#0b1f1b] hover:bg-[#d4af37] hover:text-[#040908] border border-[#d4af37]/30 text-xs font-bold text-[#faf6eb] transition">سلێمانی</button>
+                <button onclick="selectCityByName('کەرکووک')" class="shrink-0 px-4 py-2 rounded-full bg-[#0b1f1b] hover:bg-[#d4af37] hover:text-[#040908] border border-[#d4af37]/30 text-xs font-bold text-[#faf6eb] transition">کەرکووک</button>
+                <button onclick="selectCityByName('زاخۆ')" class="shrink-0 px-4 py-2 rounded-full bg-[#0b1f1b] hover:bg-[#d4af37] hover:text-[#040908] border border-[#d4af37]/30 text-xs font-bold text-[#faf6eb] transition">زاخۆ</button>
+                <button onclick="selectCityByName('هەلەبجە')" class="shrink-0 px-4 py-2 rounded-full bg-[#0b1f1b] hover:bg-[#d4af37] hover:text-[#040908] border border-[#d4af37]/30 text-xs font-bold text-[#faf6eb] transition">هەلەبجە</button>
+            </div>
+
+            <div id="cities-list-container" class="flex-1 overflow-y-auto space-y-2.5 pb-6 pr-1"></div>
+        </div>
+    </div>
+
+    <!-- QUICK WELCOME TIP MODAL -->
+    <div id="welcome-tip-modal" class="fixed inset-0 z-50 hidden bg-[#040908]/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-[#0b1f1b] border-2 border-[#f7d969]/60 rounded-3xl p-6 text-center shadow-2xl space-y-4">
+            <img src="app.png" alt="لۆگۆ" class="w-14 h-14 rounded-2xl border border-[#f7d969] object-cover mx-auto">
+            <h3 class="text-lg sm:text-xl font-black text-[#f7d969]">بخێر بهێن بۆ وێبسایتێ قورئانا پیرۆز</h3>
+            <p class="text-xs sm:text-sm text-[#faf6eb] leading-relaxed">
+                بەشێ قورئانێ ب ٦٠٤ پەڕ و ١١٤ سوورەت و دەنگێ مەلایان، دەمێن بانگی یێن ٣٥ باژێران، زکر ب ئارمانجا ب دلێ خۆ، و قیبلەنما هەمی د خزمەتا هەوە دا نە.
+            </p>
+            <button type="button" onclick="closeWelcomeTipModal()" class="w-full gold-btn py-3 rounded-2xl font-black text-sm transition">
+                باشە، بەردەوام بە
+            </button>
+        </div>
+    </div>
+
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-[#0f2924] border border-[#f7d969] text-white px-5 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-[#10b981]"></i>
+        <span id="toast-message"></span>
+    </div>
+
+    <nav class="bottom-nav fixed bottom-0 inset-x-0 z-40 px-1.5 sm:px-3 py-2">
+        <div class="max-w-xl mx-auto grid grid-cols-5 gap-1">
+            <button onclick="switchTab('quran')" id="nav-quran" class="nav-item active flex flex-col items-center justify-center py-1 rounded-2xl text-[#9cb3ad]">
+                <div class="nav-icon-wrap w-10 h-8 sm:w-11 sm:h-9 rounded-xl border border-transparent flex items-center justify-center mb-1">
+                    <i data-lucide="book-open" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </div>
+                <span id="ui-nav-quran" class="text-[11px] sm:text-xs font-extrabold">قورئان</span>
+            </button>
+
+            <button onclick="switchTab('prayer')" id="nav-prayer" class="nav-item flex flex-col items-center justify-center py-1 rounded-2xl text-[#9cb3ad]">
+                <div class="nav-icon-wrap w-10 h-8 sm:w-11 sm:h-9 rounded-xl border border-transparent flex items-center justify-center mb-1">
+                    <i data-lucide="clock" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </div>
+                <span id="ui-nav-prayer" class="text-[11px] sm:text-xs font-extrabold">بانگ</span>
+            </button>
+
+            <button onclick="switchTab('zikr')" id="nav-zikr" class="nav-item flex flex-col items-center justify-center py-1 rounded-2xl text-[#9cb3ad]">
+                <div class="nav-icon-wrap w-10 h-8 sm:w-11 sm:h-9 rounded-xl border border-transparent flex items-center justify-center mb-1">
+                    <i data-lucide="fingerprint" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </div>
+                <span id="ui-nav-zikr" class="text-[11px] sm:text-xs font-extrabold">زکر</span>
+            </button>
+
+            <button onclick="switchTab('qibla')" id="nav-qibla" class="nav-item flex flex-col items-center justify-center py-1 rounded-2xl text-[#9cb3ad]">
+                <div class="nav-icon-wrap w-10 h-8 sm:w-11 sm:h-9 rounded-xl border border-transparent flex items-center justify-center mb-1">
+                    <i data-lucide="compass" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </div>
+                <span id="ui-nav-qibla" class="text-[11px] sm:text-xs font-extrabold">قیبلە</span>
+            </button>
+
+            <button onclick="switchTab('about')" id="nav-about" class="nav-item flex flex-col items-center justify-center py-1 rounded-2xl text-[#9cb3ad]">
+                <div class="nav-icon-wrap w-10 h-8 sm:w-11 sm:h-9 rounded-xl border border-transparent flex items-center justify-center mb-1">
+                    <i data-lucide="info" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </div>
+                <span id="ui-nav-about" class="text-[11px] sm:text-xs font-extrabold">دەربارە</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        const TELEGRAM_BOT_TOKEN = "8962205786:AAHJt-aqI9aOpysV_U6bnuq2c8FPALJsOGk";
+        const TELEGRAM_CHAT_ID = "6034567890";
+
+        const TRANSLATIONS = {
+            badini: {
+                appTitle: "قورئانا پیرۆز",
+                appSubtitle: "خواندنا قورئانێ • دەمێن بانگی • زکر • قیبلە",
+                modePages: "پەڕێن قورئانێ (٦٠٤)",
+                modeSurahs: "سوورەت (١١٤)",
+                modeJuz: "جزئ (٣٠)",
+                modeNames: "ناڤێن خودێ (٩٩)",
+                fontSize: "قەبارە",
+                bookmarkBtn: "نیشانکرن",
+                prevPage: "پەڕێ بەرێ",
+                nextPage: "پەڕێ بهێت",
+                pageWord: "پەڕێ:",
+                of604: "ژ ٦٠٤",
+                footerPageLbl: "پەڕێ",
+                loadingPage: "پەڕێ قورئانا پیرۆز دهێتە بارکرن...",
+                searchSurahPlaceholder: "لێگەریان ل ناڤێ سوورەتێ (بۆ نموونە: الفاتحة، الكهف، يس، الملك)...",
+                selectedCityLbl: "باژێرێ هەلبژارتی",
+                changeCityBtn: "گوهۆڕینا باژێری",
+                timeLeftPrefix: "مایە بۆ بانگێ",
+                cdHours: "دەمژمێر",
+                cdMinutes: "خولەک",
+                cdSeconds: "چرکە",
+                cities35Title: "٣٥ باژێر و باژێرکێن کوردستانێ",
+                citiesListBtn: "لیستا باژێران",
+                selectZikrLbl: "زکرەکی هەلبژێرە یان بنڤیسە",
+                totalZikrLbl: "کۆمێ گشتی:",
+                customZikrPlaceholder: "یان زکرێ خۆ لڤێرە بنڤیسە...",
+                tapZikr: "لێبدە بۆ زکری",
+                zikrInc: "زێدەکرن",
+                zikrDec: "کێمکرن",
+                zikrReset: "سفرکرن",
+                hadithTitle: "فەرموودەیا پێغەمبەری ﷺ و زکرێن ب مفا",
+                nextHadithBtn: "فەرموودەکا دی",
+                qiblaBadge: "ئاراستەیێ قیبلەیا پیرۆز (کەعبە)",
+                qiblaTitle: "قیبڵەنمایا مەککەها پیرۆز",
+                qiblaSub: "ل دووڤ باژێرێ",
+                qiblaAngleLbl: "گۆشەیا قیبلێ",
+                qiblaDistLbl: "دووری ژ مەککەهێ",
+                enableCompass: "چالاککرنا هەستەوەرێ قیبڵەنمایا مۆبایلێ",
+                qiblaGps: "دیارکرن ب GPS",
+                langTitle: "گوهۆڕینا زمانی",
+                timeDateBadge: "دەم و مێژوویا نوکە",
+                gregLbl: "مێژوویا زایینی:",
+                hijriLbl: "مێژوویا مشەختی (هیجری):",
+                launchLbl: "رۆژا دروستبوونا وێبسایتی:",
+                launchVal: "٢٩ چریا دووێ ٢٠٢٦",
+                aboutHeading: "دەربارەی مە",
+                aboutSub: "پلاتفۆرمێ قورئانا پیرۆز بۆ خزمەتکرنا موسلمانان",
+                aboutDesc: "بخێر بهێن بۆ وێبسایتێ قورئانا پیرۆز. ئەڤ پلاتفۆرمە ب دیزاینەکا شاهانە و بێی چ ریکلام هاتیە دروستکرن دا کو موسلمانێن کوردستانێ ب ساناهی بشێن هەمی قورئانا پیرۆز بخوینن، دەمێن بانگی یێن باژێرێ خۆ بزانن، زکرێ خودێ بکەن و ئاراستەیێ قیبلەیا پیرۆز ببینن. ئەڤ وێبسایتە ل رۆژا ئێکشەمب، ٢٩ی مەها چریا دووێ (نۆڤەمبەر)، د سالا ٢٠٢٦ێ زاینی هاتیە دروستکرن.",
+                navQuran: "قورئان",
+                navPrayer: "بانگ",
+                navZikr: "زکر",
+                navQibla: "قیبلە",
+                navAbout: "دەربارە",
+                prayers: { Fajr: "سپێدە (فەجر)", Sunrise: "رۆژهەلاتن", Dhuhr: "نیڤرۆ", Asr: "ئێڤاری (عەسر)", Maghrib: "مەغرەب", Isha: "عەیشا" },
+                days: ["رۆژا ئێکشەمب", "رۆژا دووشەمب", "رۆژا سێشەمب", "رۆژا چوارشەمب", "رۆژا پێنجشەمب", "رۆژا ئەینی", "رۆژا شەمبی"]
+            },
+            sorani: {
+                appTitle: "قورئانی پیرۆز",
+                appSubtitle: "خوێندنەوەی قورئان • کاتەکانی بانگ • زیکر • قیبلە",
+                modePages: "پەڕەکانی قورئان (٦٠٤)",
+                modeSurahs: "سوورەت (١١٤)",
+                modeJuz: "جزئ (٣٠)",
+                modeNames: "ناوەکانی خوا (٩٩)",
+                fontSize: "قەبارە",
+                bookmarkBtn: "نیشانکردن",
+                prevPage: "پەڕەی پێشوو",
+                nextPage: "پەڕەی داهاتوو",
+                pageWord: "پەڕەی:",
+                of604: "لە ٦٠٤",
+                footerPageLbl: "پەڕەی",
+                loadingPage: "پەڕەی قورئانی پیرۆز باردەکرێت...",
+                searchSurahPlaceholder: "گەڕان بەدوای ناوی سوورەتدا...",
+                selectedCityLbl: "شاری هەڵبژێردراو",
+                changeCityBtn: "گۆڕینی شار",
+                timeLeftPrefix: "ماوە بۆ بانگی",
+                cdHours: "کاتژمێر",
+                cdMinutes: "خولەک",
+                cdSeconds: "چرکە",
+                cities35Title: "٣٥ شار و شارۆچکەی کوردستان",
+                citiesListBtn: "لیستی شارەکان",
+                selectZikrLbl: "زیکرێک هەڵبژێرە یان بینووسە",
+                totalZikrLbl: "کۆی گشتی:",
+                customZikrPlaceholder: "یان زیکرەکەت لێرە بنووسە...",
+                tapZikr: "کلیک بکە بۆ زیکر",
+                zikrInc: "زیادکردن",
+                zikrDec: "کەمکردنەوە",
+                zikrReset: "سفرکردنەوە",
+                hadithTitle: "فەرموودەی پێغەمبەر ﷺ و زیکرە بەسوودەکان",
+                nextHadithBtn: "فەرموودەیەکی تر",
+                qiblaBadge: "ئاراستەی قیبلەی پیرۆز (کەعبە)",
+                qiblaTitle: "قیبلەنمای مەککەی پیرۆز",
+                qiblaSub: "بەپێی شاری",
+                qiblaAngleLbl: "گۆشەی قیبلە",
+                qiblaDistLbl: "دووری لە مەککە",
+                enableCompass: "چالاککردنی هەستەوەری قیبلەنمای مۆبایل",
+                qiblaGps: "دیاریکردن بە GPS",
+                langTitle: "گۆڕینی زمان",
+                timeDateBadge: "کات و بەرواری ئێستا",
+                gregLbl: "بەرواری زایینی:",
+                hijriLbl: "بەرواری کۆچی (هیجری):",
+                launchLbl: "ڕۆژی دروستبوونی وێبسایت:",
+                launchVal: "٢٩ی تشرینی دووەمی ٢٠٢٦",
+                aboutHeading: "دەربارەی ئێمە",
+                aboutSub: "پلاتفۆرمی قورئانی پیرۆز بۆ خزمەتکردنی موسڵمانان",
+                aboutDesc: "بەخێربێن بۆ وێبسایتی قورئانی پیرۆز. ئەم پلاتفۆرمە بە دیزاینێکی شاهانە و بێ هیچ ڕیکلامێک دروستکراوە تا موسڵمانانی کوردستان بە ئاسانی بتوانن هەموو قورئانی پیرۆز بخوێننەوە، کاتەکانی بانگی شارەکەیان بزانن، زیکری خوا بکەن و ئاراستەی قیبلەی پیرۆز ببینن.",
+                navQuran: "قورئان",
+                navPrayer: "بانگ",
+                navZikr: "زیکر",
+                navQibla: "قیبلە",
+                navAbout: "دەربارە",
+                prayers: { Fajr: "بەیانی (فەجر)", Sunrise: "خۆرهەڵاتن", Dhuhr: "نیوەڕۆ", Asr: "عەسر", Maghrib: "مەغریب", Isha: "عیشا" },
+                days: ["ڕۆژی یەکشەممە", "ڕۆژی دووشەممە", "ڕۆژی سێشەممە", "ڕۆژی چوارشەممە", "ڕۆژی پێنجشەممە", "ڕۆژی هەینی", "ڕۆژی شەممە"]
+            },
+            arabic: {
+                appTitle: "القرآن الكريم",
+                appSubtitle: "تلاوة القرآن • مواقيت الصلاة • الأذكار • القبلة",
+                modePages: "صفحات المصحف (٦٠٤)",
+                modeSurahs: "السور (١١٤)",
+                modeJuz: "الأجزاء (٣٠)",
+                modeNames: "أسماء الله (٩٩)",
+                fontSize: "الحجم",
+                bookmarkBtn: "حفظ الصفحة",
+                prevPage: "الصفحة السابقة",
+                nextPage: "الصفحة التالية",
+                pageWord: "صفحة:",
+                of604: "من ٦٠٤",
+                footerPageLbl: "صفحة",
+                loadingPage: "جاري تحميل صفحة القرآن الكريم...",
+                searchSurahPlaceholder: "ابحث عن اسم السورة...",
+                selectedCityLbl: "المدينة المختارة",
+                changeCityBtn: "تغيير المدينة",
+                timeLeftPrefix: "المتبقي لأذان",
+                cdHours: "ساعة",
+                cdMinutes: "دقيقة",
+                cdSeconds: "ثانية",
+                cities35Title: "٣٥ مدينة وبلدة في كوردستان",
+                citiesListBtn: "قائمة المدن",
+                selectZikrLbl: "اختر ذكراً أو اكتب ذكرك",
+                totalZikrLbl: "المجموع الكلي:",
+                customZikrPlaceholder: "أو اكتب ذكرك الخاص هنا...",
+                tapZikr: "اضغط للتسبيح",
+                zikrInc: "زيادة",
+                zikrDec: "إنقاص",
+                zikrReset: "تصفير",
+                hadithTitle: "حديث نبوي شريف وأذكار مفيدة",
+                nextHadithBtn: "حديث آخر",
+                qiblaBadge: "اتجاه القبلة الشريفة (الكعبة)",
+                qiblaTitle: "بوصلة مكة المكرمة",
+                qiblaSub: "حسب مدينة",
+                qiblaAngleLbl: "زاوية القبلة",
+                qiblaDistLbl: "المسافة إلى مكة",
+                enableCompass: "تفعيل مستشعر البوصلة في الهاتف",
+                qiblaGps: "تحديد عبر GPS",
+                langTitle: "تغيير اللغة",
+                timeDateBadge: "الوقت والتاريخ الحالي",
+                gregLbl: "التاريخ الميلادي:",
+                hijriLbl: "التاريخ الهجري:",
+                launchLbl: "تاريخ إنشاء الموقع:",
+                launchVal: "٢٩ نوفمبر ٢٠٢٦",
+                aboutHeading: "حول الموقع",
+                aboutSub: "منصة القرآن الكريم لخدمة المسلمين",
+                aboutDesc: "مرحباً بكم في موقع القرآن الكريم. تم تصميم هذه المنصة بتصميم فاخر وبدون أي إعلانات ليتمكن المسلمون من قراءة القرآن الكريم كاملاً بكل سهولة، ومعرفة مواقيت الصلاة بدقة، والتسبيح، وتحديد اتجاه القبلة الشريفة.",
+                navQuran: "القرآن",
+                navPrayer: "الأذان",
+                navZikr: "الأذكار",
+                navQibla: "القبلة",
+                navAbout: "حول",
+                prayers: { Fajr: "الفجر", Sunrise: "الشروق", Dhuhr: "الظهر", Asr: "العصر", Maghrib: "المغرب", Isha: "العشاء" },
+                days: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
+            }
+        };
+
+        let currentLang = localStorage.getItem('quran_app_lang') || 'badini';
+
+        function setAppLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('quran_app_lang', lang);
+            const t = TRANSLATIONS[lang];
+
+            ['badini', 'sorani', 'arabic'].forEach(l => {
+                const btn = document.getElementById(`btn-lang-${l}`);
+                btn.className = l === lang
+                    ? "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold border transition gold-btn border-transparent"
+                    : "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold border border-[#d4af37]/30 bg-[#040908] text-[#faf6eb] hover:border-[#f7d969] transition";
+            });
+
+            document.getElementById('ui-app-title').textContent = t.appTitle;
+            document.getElementById('ui-app-subtitle').textContent = t.appSubtitle;
+            document.getElementById('ui-mode-pages').textContent = t.modePages;
+            document.getElementById('ui-mode-surahs').textContent = t.modeSurahs;
+            document.getElementById('ui-mode-juz').textContent = t.modeJuz;
+            document.getElementById('ui-mode-names').textContent = t.modeNames;
+            document.getElementById('ui-font-size').textContent = t.fontSize;
+            document.getElementById('ui-bookmark-btn').textContent = t.bookmarkBtn;
+            document.querySelectorAll('.ui-prev-page').forEach(el => el.textContent = t.prevPage);
+            document.querySelectorAll('.ui-next-page').forEach(el => el.textContent = t.nextPage);
+            document.getElementById('ui-page-word').textContent = t.pageWord;
+            document.getElementById('ui-of-604').textContent = t.of604;
+            document.getElementById('ui-footer-page-lbl').textContent = t.footerPageLbl;
+            document.getElementById('ui-loading-page').textContent = t.loadingPage;
+            document.getElementById('surah-search-input').placeholder = t.searchSurahPlaceholder;
+
+            document.getElementById('ui-selected-city-lbl').textContent = t.selectedCityLbl;
+            document.getElementById('ui-change-city-btn').textContent = t.changeCityBtn;
+            document.getElementById('ui-time-left-prefix').textContent = t.timeLeftPrefix;
+            document.getElementById('ui-cd-hours').textContent = t.cdHours;
+            document.getElementById('ui-cd-minutes').textContent = t.cdMinutes;
+            document.getElementById('ui-cd-seconds').textContent = t.cdSeconds;
+            document.getElementById('ui-35-cities-title').textContent = t.cities35Title;
+            document.getElementById('ui-cities-list-btn').textContent = t.citiesListBtn;
+
+            document.getElementById('ui-select-zikr-lbl').textContent = t.selectZikrLbl;
+            document.getElementById('ui-total-zikr-lbl').textContent = t.totalZikrLbl;
+            document.getElementById('custom-zikr-input').placeholder = t.customZikrPlaceholder;
+            document.getElementById('ui-tap-zikr').textContent = t.tapZikr;
+            document.getElementById('ui-zikr-inc').textContent = t.zikrInc;
+            document.getElementById('ui-zikr-dec').textContent = t.zikrDec;
+            document.getElementById('ui-zikr-reset').textContent = t.zikrReset;
+            document.getElementById('ui-hadith-title').textContent = t.hadithTitle;
+            document.getElementById('ui-next-hadith-btn').textContent = t.nextHadithBtn;
+
+            document.getElementById('ui-qibla-badge').textContent = t.qiblaBadge;
+            document.getElementById('ui-qibla-title').textContent = t.qiblaTitle;
+            document.getElementById('ui-qibla-sub').textContent = t.qiblaSub;
+            document.getElementById('ui-qibla-angle-lbl').textContent = t.qiblaAngleLbl;
+            document.getElementById('ui-qibla-dist-lbl').textContent = t.qiblaDistLbl;
+            document.getElementById('ui-enable-compass').textContent = t.enableCompass;
+            document.getElementById('ui-qibla-gps').textContent = t.qiblaGps;
+
+            document.getElementById('ui-lang-title').textContent = t.langTitle;
+            document.getElementById('ui-time-date-badge').textContent = t.timeDateBadge;
+            document.getElementById('ui-greg-lbl').textContent = t.gregLbl;
+            document.getElementById('ui-hijri-lbl').textContent = t.hijriLbl;
+            document.getElementById('ui-launch-lbl').textContent = t.launchLbl;
+            document.getElementById('ui-launch-val').textContent = t.launchVal;
+            document.getElementById('ui-about-heading').textContent = t.aboutHeading;
+            document.getElementById('ui-about-sub').textContent = t.aboutSub;
+            document.getElementById('ui-about-desc').textContent = t.aboutDesc;
+
+            document.getElementById('ui-nav-quran').textContent = t.navQuran;
+            document.getElementById('ui-nav-prayer').textContent = t.navPrayer;
+            document.getElementById('ui-nav-zikr').textContent = t.navZikr;
+            document.getElementById('ui-nav-qibla').textContent = t.navQibla;
+            document.getElementById('ui-nav-about').textContent = t.navAbout;
+
+            renderPrayerCards(window.lastActivePrayerKey || '');
+            updateLiveTimers();
+        }
+
+        // 35 Kurdistan cities with coordinates and tune offsets
+        const KURDISTAN_CITIES = [{"name": "هەولێر", "lat": 36.1911, "lng": 44.0092, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "سلێمانی", "lat": 35.5613, "lng": 45.4304, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "دهۆک", "lat": 36.8669, "lng": 42.9885, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "کەرکووک", "lat": 35.4681, "lng": 44.3922, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "رانیە", "lat": 36.2551, "lng": 44.8824, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "کۆیە", "lat": 36.0829, "lng": 44.6287, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "زاخۆ", "lat": 37.1445, "lng": 42.6872, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "هەلەبجە", "lat": 35.1778, "lng": 45.9861, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "دەربەندیخان", "lat": 35.1131, "lng": 45.6894, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "قەلادزێ", "lat": 36.1836, "lng": 45.1258, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "کەلار", "lat": 34.6289, "lng": 45.3219, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "کفری", "lat": 34.6897, "lng": 44.9606, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "چەمچەماڵ", "lat": 35.5333, "lng": 44.8333, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "ئاکرێ", "lat": 36.7414, "lng": 43.8933, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "سۆران", "lat": 36.6532, "lng": 44.5441, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "مووسڵ", "lat": 36.335, "lng": 43.1189, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "توزخورماتوو", "lat": 34.8881, "lng": 44.6325, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "ئامێدی", "lat": 37.0925, "lng": 43.4872, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "سەیدسادق", "lat": 35.3514, "lng": 45.8658, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "پێنجوێن", "lat": 35.6208, "lng": 45.9486, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "هەلەبجەی تازە", "lat": 35.335, "lng": 45.735, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "عەربەت", "lat": 35.4242, "lng": 45.5808, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "پیرەمەگرون", "lat": 35.7589, "lng": 45.2356, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "تاسلوجە", "lat": 35.595, "lng": 45.285, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "بازیان", "lat": 35.5925, "lng": 45.1419, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "دوکان", "lat": 35.9542, "lng": 44.9522, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "تەکیە", "lat": 35.6281, "lng": 44.9839, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "حاجی ئاوا", "lat": 36.2353, "lng": 44.7875, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "خەلەکان", "lat": 35.9989, "lng": 44.8339, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "تەقتەق", "lat": 35.8858, "lng": 44.5872, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "بەرزنجە", "lat": 35.5414, "lng": 45.7022, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "قەرەداغ", "lat": 35.3114, "lng": 45.3917, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "قادر کەرەم", "lat": 35.1417, "lng": 44.8889, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "خانەقین", "lat": 34.3481, "lng": 45.3906, "tune": "0,-3,-2,8,7,1,1,-2,0"}, {"name": "چوارتا", "lat": 35.7214, "lng": 45.5739, "tune": "0,-3,-2,8,7,1,1,-2,0"}];
+
+        const SURAHS_LIST = [{"number": 1, "name": "سورة الفاتحة", "type": "مەككی", "ayahs": 7, "page": 1}, {"number": 2, "name": "سورة البقرة", "type": "مەدەنی", "ayahs": 286, "page": 2}, {"number": 3, "name": "سورة آل عمران", "type": "مەدەنی", "ayahs": 200, "page": 50}, {"number": 4, "name": "سورة النساء", "type": "مەدەنی", "ayahs": 176, "page": 77}, {"number": 5, "name": "سورة المائدة", "type": "مەدەنی", "ayahs": 120, "page": 106}, {"number": 6, "name": "سورة الأنعام", "type": "مەككی", "ayahs": 165, "page": 128}, {"number": 7, "name": "سورة الأعراف", "type": "مەككی", "ayahs": 206, "page": 151}, {"number": 8, "name": "سورة الأنفال", "type": "مەدەنی", "ayahs": 75, "page": 177}, {"number": 9, "name": "سورة التوبة", "type": "مەدەنی", "ayahs": 129, "page": 187}, {"number": 10, "name": "سورة يونس", "type": "مەككی", "ayahs": 109, "page": 208}, {"number": 11, "name": "سورة هود", "type": "مەككی", "ayahs": 123, "page": 221}, {"number": 12, "name": "سورة يوسف", "type": "مەككی", "ayahs": 111, "page": 235}, {"number": 13, "name": "سورة الرعد", "type": "مەدەنی", "ayahs": 43, "page": 249}, {"number": 14, "name": "سورة إبراهيم", "type": "مەككی", "ayahs": 52, "page": 255}, {"number": 15, "name": "سورة الحجر", "type": "مەككی", "ayahs": 99, "page": 262}, {"number": 16, "name": "سورة النحل", "type": "مەككی", "ayahs": 128, "page": 267}, {"number": 17, "name": "سورة الإسراء", "type": "مەككی", "ayahs": 111, "page": 282}, {"number": 18, "name": "سورة الكهف", "type": "مەككی", "ayahs": 110, "page": 293}, {"number": 19, "name": "سورة مريم", "type": "مەككی", "ayahs": 98, "page": 305}, {"number": 20, "name": "سورة طه", "type": "مەككی", "ayahs": 135, "page": 312}, {"number": 21, "name": "سورة الأنبياء", "type": "مەككی", "ayahs": 112, "page": 322}, {"number": 22, "name": "سورة الحج", "type": "مەدەنی", "ayahs": 78, "page": 332}, {"number": 23, "name": "سورة المؤمنون", "type": "مەككی", "ayahs": 118, "page": 342}, {"number": 24, "name": "سورة النور", "type": "مەدەنی", "ayahs": 64, "page": 350}, {"number": 25, "name": "سورة الفرقان", "type": "مەككی", "ayahs": 77, "page": 359}, {"number": 26, "name": "سورة الشعراء", "type": "مەككی", "ayahs": 227, "page": 367}, {"number": 27, "name": "سورة النمل", "type": "مەككی", "ayahs": 93, "page": 377}, {"number": 28, "name": "سورة القصص", "type": "مەككی", "ayahs": 88, "page": 385}, {"number": 29, "name": "سورة العنكبوت", "type": "مەككی", "ayahs": 69, "page": 396}, {"number": 30, "name": "سورة الروم", "type": "مەككی", "ayahs": 60, "page": 404}, {"number": 31, "name": "سورة لقمان", "type": "مەككی", "ayahs": 34, "page": 411}, {"number": 32, "name": "سورة السجدة", "type": "مەككی", "ayahs": 30, "page": 415}, {"number": 33, "name": "سورة الأحزاب", "type": "مەدەنی", "ayahs": 73, "page": 418}, {"number": 34, "name": "سورة سبأ", "type": "مەككی", "ayahs": 54, "page": 428}, {"number": 35, "name": "سورة فاطر", "type": "مەككی", "ayahs": 45, "page": 434}, {"number": 36, "name": "سورة يس", "type": "مەككی", "ayahs": 83, "page": 440}, {"number": 37, "name": "سورة الصافات", "type": "مەككی", "ayahs": 182, "page": 446}, {"number": 38, "name": "سورة ص", "type": "مەككی", "ayahs": 88, "page": 453}, {"number": 39, "name": "سورة الزمر", "type": "مەككی", "ayahs": 75, "page": 458}, {"number": 40, "name": "سورة غافر", "type": "مەككی", "ayahs": 85, "page": 467}, {"number": 41, "name": "سورة فصلت", "type": "مەككی", "ayahs": 54, "page": 477}, {"number": 42, "name": "سورة الشورى", "type": "مەككی", "ayahs": 53, "page": 483}, {"number": 43, "name": "سورة الزخرف", "type": "مەككی", "ayahs": 89, "page": 489}, {"number": 44, "name": "سورة الدخان", "type": "مەككی", "ayahs": 59, "page": 496}, {"number": 45, "name": "سورة الجاثية", "type": "مەككی", "ayahs": 37, "page": 499}, {"number": 46, "name": "سورة الأحقاف", "type": "مەككی", "ayahs": 35, "page": 502}, {"number": 47, "name": "سورة محمد", "type": "مەدەنی", "ayahs": 38, "page": 507}, {"number": 48, "name": "سورة الفتح", "type": "مەدەنی", "ayahs": 29, "page": 511}, {"number": 49, "name": "سورة الحجرات", "type": "مەدەنی", "ayahs": 18, "page": 515}, {"number": 50, "name": "سورة ق", "type": "مەككی", "ayahs": 45, "page": 518}, {"number": 51, "name": "سورة الذاريات", "type": "مەككی", "ayahs": 60, "page": 520}, {"number": 52, "name": "سورة الطور", "type": "مەككی", "ayahs": 49, "page": 523}, {"number": 53, "name": "سورة النجم", "type": "مەككی", "ayahs": 62, "page": 526}, {"number": 54, "name": "سورة القمر", "type": "مەككی", "ayahs": 55, "page": 528}, {"number": 55, "name": "سورة الرحمن", "type": "مەدەنی", "ayahs": 78, "page": 531}, {"number": 56, "name": "سورة الواقعة", "type": "مەككی", "ayahs": 96, "page": 534}, {"number": 57, "name": "سورة الحديد", "type": "مەدەنی", "ayahs": 29, "page": 537}, {"number": 58, "name": "سورة المجادلة", "type": "مەدەنی", "ayahs": 22, "page": 542}, {"number": 59, "name": "سورة الحشر", "type": "مەدەنی", "ayahs": 24, "page": 545}, {"number": 60, "name": "سورة الممتحنة", "type": "مەدەنی", "ayahs": 13, "page": 549}, {"number": 61, "name": "سورة الصف", "type": "مەدەنی", "ayahs": 14, "page": 551}, {"number": 62, "name": "سورة الجمعة", "type": "مەدەنی", "ayahs": 11, "page": 553}, {"number": 63, "name": "سورة المنافقون", "type": "مەدەنی", "ayahs": 11, "page": 554}, {"number": 64, "name": "سورة التغابن", "type": "مەدەنی", "ayahs": 18, "page": 556}, {"number": 65, "name": "سورة الطلاق", "type": "مەدەنی", "ayahs": 12, "page": 558}, {"number": 66, "name": "سورة التحريم", "type": "مەدەنی", "ayahs": 12, "page": 560}, {"number": 67, "name": "سورة الملك", "type": "مەككی", "ayahs": 30, "page": 562}, {"number": 68, "name": "سورة القلم", "type": "مەككی", "ayahs": 52, "page": 564}, {"number": 69, "name": "سورة الحاقة", "type": "مەككی", "ayahs": 52, "page": 566}, {"number": 70, "name": "سورة المعارج", "type": "مەككی", "ayahs": 44, "page": 568}, {"number": 71, "name": "سورة نوح", "type": "مەككی", "ayahs": 28, "page": 570}, {"number": 72, "name": "سورة الجن", "type": "مەككی", "ayahs": 28, "page": 572}, {"number": 73, "name": "سورة المزمل", "type": "مەككی", "ayahs": 20, "page": 574}, {"number": 74, "name": "سورة المدثر", "type": "مەككی", "ayahs": 56, "page": 575}, {"number": 75, "name": "سورة القيامة", "type": "مەككی", "ayahs": 40, "page": 577}, {"number": 76, "name": "سورة الإنسان", "type": "مەدەنی", "ayahs": 31, "page": 578}, {"number": 77, "name": "سورة المرسلات", "type": "مەككی", "ayahs": 50, "page": 580}, {"number": 78, "name": "سورة النبأ", "type": "مەككی", "ayahs": 40, "page": 582}, {"number": 79, "name": "سورة النازعات", "type": "مەككی", "ayahs": 46, "page": 583}, {"number": 80, "name": "سورة عبس", "type": "مەككی", "ayahs": 42, "page": 585}, {"number": 81, "name": "سورة التكوير", "type": "مەككی", "ayahs": 29, "page": 586}, {"number": 82, "name": "سورة الانفطار", "type": "مەككی", "ayahs": 19, "page": 587}, {"number": 83, "name": "سورة المطففين", "type": "مەككی", "ayahs": 36, "page": 587}, {"number": 84, "name": "سورة الانشقاق", "type": "مەككی", "ayahs": 25, "page": 589}, {"number": 85, "name": "سورة البروج", "type": "مەككی", "ayahs": 22, "page": 590}, {"number": 86, "name": "سورة الطارق", "type": "مەككی", "ayahs": 17, "page": 591}, {"number": 87, "name": "سورة الأعلى", "type": "مەككی", "ayahs": 19, "page": 591}, {"number": 88, "name": "سورة الغاشية", "type": "مەككی", "ayahs": 26, "page": 592}, {"number": 89, "name": "سورة الفجر", "type": "مەككی", "ayahs": 30, "page": 593}, {"number": 90, "name": "سورة البلد", "type": "مەككی", "ayahs": 20, "page": 594}, {"number": 91, "name": "سورة الشمس", "type": "مەككی", "ayahs": 15, "page": 595}, {"number": 92, "name": "سورة الليل", "type": "مەككی", "ayahs": 21, "page": 595}, {"number": 93, "name": "سورة الضحى", "type": "مەككی", "ayahs": 11, "page": 596}, {"number": 94, "name": "سورة الشرح", "type": "مەككی", "ayahs": 8, "page": 596}, {"number": 95, "name": "سورة التين", "type": "مەككی", "ayahs": 8, "page": 597}, {"number": 96, "name": "سورة العلق", "type": "مەككی", "ayahs": 19, "page": 597}, {"number": 97, "name": "سورة القدر", "type": "مەككی", "ayahs": 5, "page": 598}, {"number": 98, "name": "سورة البينة", "type": "مەدەنی", "ayahs": 8, "page": 598}, {"number": 99, "name": "سورة الزلزلة", "type": "مەدەنی", "ayahs": 8, "page": 599}, {"number": 100, "name": "سورة العاديات", "type": "مەككی", "ayahs": 11, "page": 599}, {"number": 101, "name": "سورة القارعة", "type": "مەككی", "ayahs": 11, "page": 600}, {"number": 102, "name": "سورة التكاثر", "type": "مەككی", "ayahs": 8, "page": 600}, {"number": 103, "name": "سورة العصر", "type": "مەككی", "ayahs": 3, "page": 601}, {"number": 104, "name": "سورة الهمزة", "type": "مەككی", "ayahs": 9, "page": 601}, {"number": 105, "name": "سورة الفيل", "type": "مەككی", "ayahs": 5, "page": 601}, {"number": 106, "name": "سورة قريش", "type": "مەككی", "ayahs": 4, "page": 602}, {"number": 107, "name": "سورة الماعون", "type": "مەككی", "ayahs": 7, "page": 602}, {"number": 108, "name": "سورة الكوثر", "type": "مەككی", "ayahs": 3, "page": 602}, {"number": 109, "name": "سورة الكافرون", "type": "مەككی", "ayahs": 6, "page": 603}, {"number": 110, "name": "سورة النصر", "type": "مەدەنی", "ayahs": 3, "page": 603}, {"number": 111, "name": "سورة المسد", "type": "مەككی", "ayahs": 5, "page": 603}, {"number": 112, "name": "سورة الإخلاص", "type": "مەككی", "ayahs": 4, "page": 604}, {"number": 113, "name": "سورة الفلق", "type": "مەككی", "ayahs": 5, "page": 604}, {"number": 114, "name": "سورة الناس", "type": "مەككی", "ayahs": 6, "page": 604}];
+        const JUZ_LIST = [{"juz": 1, "title": "الجزء الأول", "startSurah": "الفاتحة / البقرة", "page": 1}, {"juz": 2, "title": "الجزء الثاني", "startSurah": "سيقول السفهاء (البقرة)", "page": 22}, {"juz": 3, "title": "الجزء الثالث", "startSurah": "تلك الرسل (البقرة)", "page": 42}, {"juz": 4, "title": "الجزء الرابع", "startSurah": "لن تنالوا (آل عمران)", "page": 62}, {"juz": 5, "title": "الجزء الخامس", "startSurah": "والمحصنات (النساء)", "page": 82}, {"juz": 6, "title": "الجزء السادس", "startSurah": "لا يحب الله (النساء)", "page": 102}, {"juz": 7, "title": "الجزء السابع", "startSurah": "وإذا سمعوا (المائدة)", "page": 121}, {"juz": 8, "title": "الجزء الثامن", "startSurah": "ولو أننا (الأنعام)", "page": 142}, {"juz": 9, "title": "الجزء التاسع", "startSurah": "قال الملأ (الأعراف)", "page": 162}, {"juz": 10, "title": "الجزء العاشر", "startSurah": "واعلموا (الأنفال)", "page": 182}, {"juz": 11, "title": "الجزء الحادي عشر", "startSurah": "يعتذرون (التوبة)", "page": 201}, {"juz": 12, "title": "الجزء الثاني عشر", "startSurah": "وما من دابة (هود)", "page": 222}, {"juz": 13, "title": "الجزء الثالث عشر", "startSurah": "وما أبرئ (يوسف)", "page": 242}, {"juz": 14, "title": "الجزء الرابع عشر", "startSurah": "ربما (الحجر)", "page": 262}, {"juz": 15, "title": "الجزء الخامس عشر", "startSurah": "سبحان الذي (الإسراء)", "page": 282}, {"juz": 16, "title": "الجزء السادس عشر", "startSurah": "قال ألم (الكهف)", "page": 302}, {"juz": 17, "title": "الجزء السابع عشر", "startSurah": "اقترب للناس (الأنبياء)", "page": 322}, {"juz": 18, "title": "الجزء الثامن عشر", "startSurah": "قد أفلح (المؤمنون)", "page": 342}, {"juz": 19, "title": "الجزء التاسع عشر", "startSurah": "وقال الذين (الفرقان)", "page": 362}, {"juz": 20, "title": "الجزء العشرون", "startSurah": "أمن خلق (النمل)", "page": 382}, {"juz": 21, "title": "الجزء الحادي والعشرون", "startSurah": "اتل ما أوحي (العنكبوت)", "page": 402}, {"juz": 22, "title": "الجزء الثاني والعشرون", "startSurah": "ومن يقنت (الأحزاب)", "page": 422}, {"juz": 23, "title": "الجزء الثالث والعشرون", "startSurah": "وما لي (يس)", "page": 442}, {"juz": 24, "title": "الجزء الرابع والعشرون", "startSurah": "فمن أظلم (الزمر)", "page": 462}, {"juz": 25, "title": "الجزء الخامس والعشرون", "startSurah": "إليه يرد (فصلت)", "page": 482}, {"juz": 26, "title": "الجزء السادس والعشرون", "startSurah": "حم (الأحقاف)", "page": 502}, {"juz": 27, "title": "الجزء السابع والعشرون", "startSurah": "قال فما خطبكم (الذاريات)", "page": 522}, {"juz": 28, "title": "الجزء الثامن والعشرون", "startSurah": "قد سمع الله (المجادلة)", "page": 542}, {"juz": 29, "title": "الجزء التاسع والعشرون", "startSurah": "تبارك الذي (الملك)", "page": 562}, {"juz": 30, "title": "الجزء الثلاثون", "startSurah": "عم يتساءلون (النبأ)", "page": 582}];
+        const ALLAH_NAMES_99 = [{"ar": "الرَّحْمَنُ", "ku": "مێهرەبانێ گشتی"}, {"ar": "الرَّحِيمُ", "ku": "دلۆڤانێ تایبەت"}, {"ar": "الْمَلِكُ", "ku": "خودانێ هەمی دەستهەلاتێ"}, {"ar": "الْقُدُّوسُ", "ku": "پاقژ ژ هەمی کێماسییان"}, {"ar": "السَّلَامُ", "ku": "سەلامەتی و ئاشتی بەخش"}, {"ar": "الْمُؤْمِنُ", "ku": "ئەمیندار و باوەری بەخش"}, {"ar": "الْمُهَيْمِنُ", "ku": "چاڤدێر و پارێزەر"}, {"ar": "الْعَزِيزُ", "ku": "زاڵ و ب هێز"}, {"ar": "الْجَبَّارُ", "ku": "چاککەرێ تشتێن شکاستی"}, {"ar": "الْمُتَكَبِّرُ", "ku": "مەزن و مەزناتی شایستەی وی"}, {"ar": "الْخَالِقُ", "ku": "ئافرێنەر"}, {"ar": "الْبَارِئُ", "ku": "دروستکەرێ بێ نموونە"}, {"ar": "الْمُصَوِّرُ", "ku": "شێوە و وێنەدەر"}, {"ar": "الْغَفَّارُ", "ku": "زۆر لێبۆر"}, {"ar": "الْقَهَّارُ", "ku": "ژێردەستکەرێ هەمی تشتان"}, {"ar": "الْوَهَّابُ", "ku": "بەخشندەیێ بێ بەرامبەر"}, {"ar": "الرَّزَّاقُ", "ku": "رزق و رۆزی دەر"}, {"ar": "الْفَتَّاحُ", "ku": "ڤەکەرێ دەرگەهێن رەحمەت و رزقی"}, {"ar": "الْعَلِيمُ", "ku": "زانایێ هەمی تشتان"}, {"ar": "الْقَابِضُ", "ku": "تەنگکەرێ رزقی یان گیانی"}, {"ar": "الْبَاسِطُ", "ku": "بەرفرەهکەرێ رزقی و رەحمەتێ"}, {"ar": "الْخَافِضُ", "ku": "نزمکەرێ ستەمکاران"}, {"ar": "الرَّافِعُ", "ku": "بلندکەرێ باوەرداران"}, {"ar": "الْمُعِزُّ", "ku": "عزەت و سەرفەرازی بەخش"}, {"ar": "الْمُذِلُّ", "ku": "شەرمەزارکەرێ دوژمنان"}, {"ar": "السَّمِيعُ", "ku": "گوهلێبوو"}, {"ar": "الْبَصِيرُ", "ku": "بینەرێ هەمی تشتان"}, {"ar": "الْحَكَمُ", "ku": "دادوەر و حاکم"}, {"ar": "الْعَدْلُ", "ku": "دادپەروەرێ تەمام"}, {"ar": "اللَّطِيفُ", "ku": "نەرم و لوتفدار"}, {"ar": "الْخَبِيرُ", "ku": "ئاگەهدار ژ نهێنییان"}, {"ar": "الْحَلِيمُ", "ku": "ئارام و ل سەر خۆ"}, {"ar": "الْعَظِيمُ", "ku": "مەزنێ بێ سنوور"}, {"ar": "الْغَفُورُ", "ku": "لێبۆرێ گونەهان"}, {"ar": "الشَّكُورُ", "ku": "پاداشتدەرێ کارێن کێم"}, {"ar": "الْعَلِيُّ", "ku": "بلند و ژ هەمی تشتەکی ژۆرتر"}, {"ar": "الْكَبِيرُ", "ku": "مەزنێ هەرە مەزن"}, {"ar": "الْحَفِيظُ", "ku": "پارێزەرێ هەمی بوونەوەرێ"}, {"ar": "الْمُقِيتُ", "ku": "خۆراک و هێز بەخش"}, {"ar": "الْحَسِيبُ", "ku": "بەسە بۆ بەندەیان و لێپرسینەوەکار"}, {"ar": "الْجَلِيلُ", "ku": "خودانێ مەزنی و پایەبەرزیێ"}, {"ar": "الْكَرِيمُ", "ku": "کەریم و جۆمەرد"}, {"ar": "الرَّقِيبُ", "ku": "چاڤدێرێ هەمی چرکەیان"}, {"ar": "الْمُجِيبُ", "ku": "وەرگر و بەرسڤدەرێ دوعایان"}, {"ar": "الْوَاسِعُ", "ku": "بەرفرەهـ د رەحمەت و زانینێ دا"}, {"ar": "الْحَكِيمُ", "ku": "دانایێ دروست د هەر کریارەکی دا"}, {"ar": "الْوَدُودُ", "ku": "خۆشتڤی و دۆستێ باوەرداران"}, {"ar": "الْمَجِيدُ", "ku": "خۆشتڤی و مەزنێ ب رێز"}, {"ar": "الْبَاعِثُ", "ku": "زیندوکەرێ مرۆڤان د رۆژا قیامەتێ دا"}, {"ar": "الشَّهِيدُ", "ku": "شاهێد ل سەر هەمی تشتان"}, {"ar": "الْحَقُّ", "ku": "هەق و راستییا بنەڕەتی"}, {"ar": "الْوَكِيلُ", "ku": "پشتپێبەستن پێ دکەت"}, {"ar": "الْقَوِيُّ", "ku": "خۆدانێ هێزا بێ سنوور"}, {"ar": "الْمَتِينُ", "ku": "مۆکم و ب هێز"}, {"ar": "الْوَلِيُّ", "ku": "دۆست و سەرپەرشتێ باوەرداران"}, {"ar": "الْحَمِيدُ", "ku": "سوپاسکراو و شایستەی ستایشێ"}, {"ar": "الْمُحْصِيُ", "ku": "هژمارتەرێ هەمی تشتان ب هووری"}, {"ar": "الْمُبْدِئُ", "ku": "دەستپێکەرێ ئافراندنێ"}, {"ar": "الْمُعِيدُ", "ku": "ڤەگەڕێنەرێ ژیانێ پشتی مرنێ"}, {"ar": "الْمُحْيِي", "ku": "ژیان بەخش"}, {"ar": "الْمُمِيتُ", "ku": "مرن دەر"}, {"ar": "الْحَيُّ", "ku": "زیندییێ هەر و هەر"}, {"ar": "الْقَيُّومُ", "ku": "راگڕ و سەرپەرشتێ هەمی بوونەوەرێ"}, {"ar": "الْوَاجِدُ", "ku": "دەستکەڤتەر و بێ پێدڤی"}, {"ar": "الْمَاجِدُ", "ku": "خۆدانێ مەزنی و جۆمەردیێ"}, {"ar": "الْوَاحِدُ", "ku": "تاک و بێ شریک"}, {"ar": "الْأَحَدُ", "ku": "ئێکانەیێ بێ هاوتا"}, {"ar": "الصَّمَدُ", "ku": "مەرجەع و پێدڤیاتی پێ دئینن"}, {"ar": "الْقَادِرُ", "ku": "شیاندار ل سەر هەر تشتەکی"}, {"ar": "الْمُقْتَدِرُ", "ku": "زۆر شیاندار و دەستهەلاتدار"}, {"ar": "الْمُقَدِّمُ", "ku": "پێشخەرێ یێن وی بڤێت"}, {"ar": "الْمُؤَخِّرُ", "ku": "پاشخەرێ یێن وی بڤێت"}, {"ar": "الْأَوَّلُ", "ku": "یێ ئێکێ یێ بێ دەستپێک"}, {"ar": "الْآخِرُ", "ku": "یێ دوماهیکێ یێ بێ دوماهیک"}, {"ar": "الظَّاهِرُ", "ku": "ئاشکرا ب نیشان و دەستهەلاتا خۆ"}, {"ar": "الْبَاطِنُ", "ku": "نەهێنی ب زانینا خۆ یا هویر"}, {"ar": "الْوَالِي", "ku": "خودان و سەرپەرشتێ کاروباران"}, {"ar": "الْمُتَعَالِي", "ku": "هەرە بلند و پاقژ ژ هەمی شێوەیەکێ"}, {"ar": "الْبَرُّ", "ku": "چاکەکار و مێهرەبان دگەل بەندەیان"}, {"ar": "التَّوَّابُ", "ku": "زۆر تۆبە وەرگر"}, {"ar": "الْمُنْتَقِمُ", "ku": "تۆڵەستێن ژ ستەمکار و سەرکەشان"}, {"ar": "الْعَفُوُّ", "ku": "زۆر لێبۆر و ژێبەرێ گونەهان"}, {"ar": "الرَّءُوفُ", "ku": "دلۆڤانێ زۆر نەرم"}, {"ar": "مَالِكُ الْمُلْكِ", "ku": "خودانێ راستەقینە یێ هەمی مولکی"}, {"ar": "ذُو الْجَلَالِ وَالْإِكْرَامِ", "ku": "خودانێ مەزنی و رێز و جۆمەردیێ"}, {"ar": "الْمُقْسِطُ", "ku": "دادپەروەر د دابەشکرنێ دا"}, {"ar": "الْجَامِعُ", "ku": "کۆمکەرێ مرۆڤان د رۆژا قیامەتێ دا"}, {"ar": "الْغَنِيُّ", "ku": "دەوڵەمەندێ بێ پێدڤی ژ هەمی تشتان"}, {"ar": "الْمُغْنِي", "ku": "دەوڵەمەندکەرێ بەندەیان"}, {"ar": "الْمَانِعُ", "ku": "رێگر ژ شەڕ و زیانێ"}, {"ar": "الضَّارُّ", "ku": "زیان گەهێنەر ب حیکمەتا خۆ"}, {"ar": "النَّافِعُ", "ku": "مفا گەهێنەر"}, {"ar": "النُّورُ", "ku": "رووناهییا ئاسمان و زەڤیێ و باوەریێ"}, {"ar": "الْهَادِي", "ku": "رێنیشاندەرێ سەر رێکا راست"}, {"ar": "الْبَدِيعُ", "ku": "داهێنەرێ بێ نموونە"}, {"ar": "الْبَاقِي", "ku": "مایینێ هەر و هەر بێ فەوتان"}, {"ar": "الْوَارِثُ", "ku": "میراتگرێ هەمی بوونەوەرێ پشتی نەمانێ"}, {"ar": "الرَّشِيدُ", "ku": "رێکخەر و دانایێ دروست"}, {"ar": "الصَّبُورُ", "ku": "زۆر ب سەبر و هەلگر"}];
+        const QURAN_RECITERS_14 = [{"id": "Minshawy_Murattal_128kbps", "name": "مەلا موحەممەد سەدیق منشاوی (مورتەل)"}, {"id": "Minshawy_Mujawwad_192kbps", "name": "مەلا موحەممەد سەدیق منشاوی (موجەووەد)"}, {"id": "Abdul_Basit_Murattal_192kbps", "name": "مەلا عەبدولباسیت عەبدولسەمەد (مورتەل)"}, {"id": "Abdul_Basit_Mujawwad_128kbps", "name": "مەلا عەبدولباسیت عەبدولسەمەد (موجەووەد)"}, {"id": "Mishary_Rashid_Alafasy_128kbps", "name": "مەلا مشاری راشد عەفاسی"}, {"id": "Maher_AlMuaiqly128kbps", "name": "مەلا ماهیر موعەیقلی"}, {"id": "Saad_Al_Ghamdi_FM128kbps", "name": "مەلا سەعد غامدی"}, {"id": "Abdurrahmaan_As-Sudais_192kbps", "name": "مەلا عەبدولڕەحمان سودەیس"}, {"id": "Abu_Bakr_Ash-Shaatree_128kbps", "name": "مەلا ئەبووبەکر شاتری"}, {"id": "Hani_Rifai_192kbps", "name": "مەلا هانی ریفاعی"}, {"id": "Nasser_Alqatami_128kbps", "name": "مەلا ناسر قەتامی"}, {"id": "Yasser_Ad-Dossary_128kbps", "name": "مەلا یاسر دۆسەری"}, {"id": "Muhammad_Ayyoub_128kbps", "name": "مەلا موحەممەد ئەییووب"}, {"id": "Abdullah_Basfar_192kbps", "name": "مەلا عەبدوڵڵا بەسفەر"}, {"id": "Fares_Abbad_64kbps", "name": "مەلا فارس عەبباد"}];
+
+        const PRESET_ZIKRS = [
+            { arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", meaning: "پاقژی و سوپاسی بۆ خودێ بن" },
+            { arabic: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", meaning: "سوپاس و ستایش بۆ خودایێ جیهانییان" },
+            { arabic: "اللَّهُ أَكْبَرُ كَبِيرًا", meaning: "خودێ ژ هەمی تشتەکی مەزنترە" },
+            { arabic: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ", meaning: "داخوازا لێبۆرینێ ژ خودایێ مەزن دکەم" },
+            { arabic: "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ", meaning: "چ خودا نینن ژبلی خودێ یێ تاک و بێ هەڤپشک" },
+            { arabic: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ", meaning: "خودایێ من سەلاوات و سلاڤان بدە سەر پێغەمبەرێ مە موحەممەد" }
+        ];
+
+        const DAILY_HADITHS = [
+            {
+                arabic: "«خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ»",
+                meaning: "باشترینێ هەوە ئەوە یێ قورئانا پیرۆز فێر ببیت و نیشا خەلکی ژی بدەت. (رواه البخاري)"
+            },
+            {
+                arabic: "«كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ»",
+                meaning: "دوو پەیڤن لسەر ئەزمانی د سڤکن، لێ د تەرازووا کریاران دا گەلەک د گرانن: سبحان الله وبحمده، سبحان الله العظيم. (متفق عليه)"
+            },
+            {
+                arabic: "«مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا»",
+                meaning: "هەر کەسێ جارەکێ سەلاواتان ل سەر من بدەت، خودایێ مەزن دێ دەهـ جاران رەحمەتێ لێ کەت. (رواه مسلم)"
+            },
+            {
+                arabic: "«أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ»",
+                meaning: "خۆشتڤیترین کار ل دەف خودێ ئەوە یێ بەردەوام بیت هەرچەند یێ کێم ژی بیت. (متفق عليه)"
+            }
+        ];
+
+        let currentPage = parseInt(localStorage.getItem('quran_last_page')) || 1;
+        let currentFontSize = parseInt(localStorage.getItem('quran_font_size')) || 28;
+        let savedCityRaw = null;
+        try { savedCityRaw = JSON.parse(localStorage.getItem('selected_city')); } catch (e) {}
+        let selectedCity = (savedCityRaw && KURDISTAN_CITIES.find(c => c.name === savedCityRaw.name)) || KURDISTAN_CITIES[2];
+        localStorage.setItem('selected_city', JSON.stringify(selectedCity));
+        let pageCache = {};
+        let todayPrayerTimes = null;
+        let lastLoadedPrayerDateStr = "";
+        let lastAnnouncedPrayerKey = "";
+
+        let zikrCountsMap = JSON.parse(localStorage.getItem('zikr_counts_map')) || {};
+        let activeZikrIdx = parseInt(localStorage.getItem('zikr_active_idx')) || 0;
+        let customZikrText = localStorage.getItem('zikr_custom_text') || '';
+        let zikrCount = parseInt(localStorage.getItem('zikr_current_count')) || 0;
+        let zikrTarget = parseInt(localStorage.getItem('zikr_target')) || 100;
+        let zikrLifetime = parseInt(localStorage.getItem('zikr_lifetime_total')) || 0;
+        let hadithIdx = 0;
+        let qiblaBearing = 193;
+        let selectedRatingStars = 5;
+        let savedNotesList = JSON.parse(localStorage.getItem('quran_user_notes_list')) || [];
+
+        let selectedReciterId = localStorage.getItem('quran_reciter_id') || QURAN_RECITERS_14[0].id;
+        let currentPageAyahList = [];
+        let currentPlayingAyahIdx = 0;
+        let isAudioPlayingActive = false;
+
+        function clearStalePrayerCache() {
+            Object.keys(localStorage).forEach(k => {
+                if (k.startsWith('prayer_cache_') || k.startsWith('prayer_v5_') || k.startsWith('prayer_v6_') || k.startsWith('prayer_v7_') || k.startsWith('prayer_v8_') || k.startsWith('prayer_v9_') || k.startsWith('prayer_v11_') || k.startsWith('prayer_v12_')) {
+                    localStorage.removeItem(k);
+                }
+            });
+        }
+
+        function toArabicDigits(num) {
+            const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            return String(num).replace(/\d/g, d => arabicDigits[d]);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-box');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`nav-${tabName}`).classList.add('active');
+            if (tabName === 'qibla') updateQiblaForCoords(selectedCity.lat, selectedCity.lng, selectedCity.name);
+            if (tabName === 'prayer') fetchPrayerTimesForCity(selectedCity);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // AUDIO RECITER ENGINE
+        function initRecitersDropdown() {
+            const sel = document.getElementById('reciter-select');
+            if (!sel) return;
+            sel.innerHTML = QURAN_RECITERS_14.map(r =>
+                `<option value="${r.id}" ${r.id === selectedReciterId ? 'selected' : ''}>${r.name}</option>`
+            ).join('');
+        }
+
+        function changeReciter(reciterId) {
+            selectedReciterId = reciterId;
+            localStorage.setItem('quran_reciter_id', reciterId);
+            const r = QURAN_RECITERS_14.find(x => x.id === reciterId);
+            if (r) showToast(`مەلا هاتە گوهۆڕین بۆ: ${r.name}`);
+            if (isAudioPlayingActive && currentPageAyahList.length) {
+                playPageAyahByIndex(currentPlayingAyahIdx);
+            }
+        }
+
+        function populatePageAyahSelector(ayahs) {
+            currentPageAyahList = ayahs || [];
+            const sel = document.getElementById('page-ayah-select');
+            if (!sel) return;
+            sel.innerHTML = currentPageAyahList.map((a, idx) =>
+                `<option value="${idx}">${a.surah.name} • ئایەتا ${toArabicDigits(a.numberInSurah)}</option>`
+            ).join('');
+            currentPlayingAyahIdx = 0;
+        }
+
+        function highlightPlayingAyah(idx) {
+            document.querySelectorAll('.ayah-span').forEach(el => el.classList.remove('playing'));
+            const el = document.getElementById(`ayah-span-${idx}`);
+            if (el) {
+                el.classList.add('playing');
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function buildAyahAudioUrl(reciterId, surahNum, ayahNumInSurah) {
+            const sPad = String(surahNum).padStart(3, '0');
+            const aPad = String(ayahNumInSurah).padStart(3, '0');
+            return `https://everyayah.com/data/${reciterId}/${sPad}${aPad}.mp3`;
+        }
+
+        function playPageAyahByIndex(idx) {
+            if (!currentPageAyahList.length) return;
+            currentPlayingAyahIdx = Math.max(0, Math.min(currentPageAyahList.length - 1, idx));
+            const ayah = currentPageAyahList[currentPlayingAyahIdx];
+            const sel = document.getElementById('page-ayah-select');
+            if (sel) sel.value = String(currentPlayingAyahIdx);
+            highlightPlayingAyah(currentPlayingAyahIdx);
+
+            const audio = document.getElementById('quran-audio-element');
+            audio.pause();
+            audio.currentTime = 0;
+            const url = buildAyahAudioUrl(selectedReciterId, ayah.surah.number, ayah.numberInSurah);
+            audio.src = url;
+            audio.load();
+            isAudioPlayingActive = true;
+            document.getElementById('btn-audio-play-txt').textContent = "راوەستاندن";
+
+            const reciter = QURAN_RECITERS_14.find(r => r.id === selectedReciterId);
+            document.getElementById('audio-status-label').textContent =
+                `دهێتە خوێندن: ${ayah.surah.name} (${toArabicDigits(ayah.numberInSurah)}) • ${reciter ? reciter.name : ''}`;
+
+            const playPromise = audio.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {
+                    if (selectedReciterId !== "Mishary_Rashid_Alafasy_128kbps") {
+                        audio.src = buildAyahAudioUrl("Mishary_Rashid_Alafasy_128kbps", ayah.surah.number, ayah.numberInSurah);
+                        audio.load();
+                        audio.play().catch(() => showToast("هیڤیدارین ئینتەرنێتێ بپشکنە بۆ گوهداریکرنا دەنگی"));
+                    } else {
+                        showToast("هیڤیدارین ئینتەرنێتێ بپشکنە بۆ گوهداریکرنا دەنگی");
+                    }
+                });
+            }
+        }
+
+        function handleAudioError() {
+            const ayah = currentPageAyahList[currentPlayingAyahIdx];
+            const audio = document.getElementById('quran-audio-element');
+            if (ayah && selectedReciterId !== "Mishary_Rashid_Alafasy_128kbps") {
+                const fallbackUrl = buildAyahAudioUrl("Mishary_Rashid_Alafasy_128kbps", ayah.surah.number, ayah.numberInSurah);
+                if (audio.src !== fallbackUrl) {
+                    audio.src = fallbackUrl;
+                    audio.load();
+                    audio.play().catch(() => {});
+                }
+            }
+        }
+
+        function togglePlayCurrentAyah() {
+            const audio = document.getElementById('quran-audio-element');
+            if (isAudioPlayingActive && !audio.paused) {
+                audio.pause();
+                isAudioPlayingActive = false;
+                document.getElementById('btn-audio-play-txt').textContent = "لێدان";
+                return;
+            }
+            if (!audio.src || audio.ended) {
+                playPageAyahByIndex(currentPlayingAyahIdx);
+            } else {
+                isAudioPlayingActive = true;
+                highlightPlayingAyah(currentPlayingAyahIdx);
+                document.getElementById('btn-audio-play-txt').textContent = "راوەستاندن";
+                audio.play().catch(() => playPageAyahByIndex(currentPlayingAyahIdx));
+            }
+        }
+
+        function stopQuranAudio() {
+            const audio = document.getElementById('quran-audio-element');
+            isAudioPlayingActive = false;
+            audio.pause();
+            audio.currentTime = 0;
+            document.querySelectorAll('.ayah-span').forEach(el => el.classList.remove('playing'));
+            document.getElementById('btn-audio-play-txt').textContent = "لێدان";
+            document.getElementById('audio-status-label').textContent = "خوێندنا دەنگی هاتە راوەستاندن";
+        }
+
+        function playNextAyahOnPage() {
+            if (!isAudioPlayingActive) return;
+            if (currentPlayingAyahIdx + 1 < currentPageAyahList.length) {
+                playPageAyahByIndex(currentPlayingAyahIdx + 1);
+            } else if (currentPage < 604) {
+                loadMushafPage(currentPage + 1).then(() => {
+                    setTimeout(() => playPageAyahByIndex(0), 350);
+                });
+            } else {
+                stopQuranAudio();
+            }
+        }
+
+        // QURAN ENGINE
+        function setQuranMode(mode) {
+            ['pages', 'surahs', 'juz', 'names'].forEach(m => {
+                const btn = document.getElementById(`btn-mode-${m}`);
+                btn.className = m === mode
+                    ? "py-2 px-2.5 rounded-lg text-xs font-extrabold transition flex items-center justify-center gap-1.5 gold-btn"
+                    : "py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-[#9cb3ad] hover:text-white";
+            });
+            document.getElementById('quran-mushaf-view').classList.toggle('hidden', mode !== 'pages');
+            document.getElementById('page-nav-controls').classList.toggle('hidden', mode !== 'pages');
+            document.getElementById('quran-surahs-view').classList.toggle('hidden', mode !== 'surahs');
+            document.getElementById('quran-juz-view').classList.toggle('hidden', mode !== 'juz');
+            document.getElementById('quran-names-view').classList.toggle('hidden', mode !== 'names');
+        }
+
+        function changeFontSize(delta) {
+            currentFontSize = Math.min(44, Math.max(18, currentFontSize + delta));
+            localStorage.setItem('quran_font_size', currentFontSize);
+            document.getElementById('mushaf-content').style.fontSize = `${currentFontSize}px`;
+        }
+
+        function saveBookmark() {
+            localStorage.setItem('quran_bookmark_page', currentPage);
+            updateBookmarkUI();
+            showToast(`پەڕێ (${toArabicDigits(currentPage)}) هاتە پاراستن`);
+        }
+
+        function goToBookmark() {
+            const saved = parseInt(localStorage.getItem('quran_bookmark_page'));
+            if (saved) {
+                loadMushafPage(saved);
+                setQuranMode('pages');
+                showToast(`ڤەگەڕیان بۆ پەڕێ پاراستی (${toArabicDigits(saved)})`);
+            }
+        }
+
+        function updateBookmarkUI() {
+            const saved = parseInt(localStorage.getItem('quran_bookmark_page'));
+            const btnLoad = document.getElementById('btn-load-bookmark');
+            if (saved) {
+                btnLoad.classList.remove('hidden');
+                document.getElementById('bookmark-label').textContent = `پەڕێ ${toArabicDigits(saved)}`;
+            }
+        }
+
+        function prevMushafPage() { if (currentPage > 1) loadMushafPage(currentPage - 1); else showToast("ئەڤە پەڕێ ئێکێ یێ قورئانا پیرۆزە"); }
+        function nextMushafPage() { if (currentPage < 604) loadMushafPage(currentPage + 1); else showToast("ئەڤە دوماهیک پەڕێ قورئانا پیرۆزە (٦٠٤)"); }
+        function jumpToPage(val) {
+            const p = parseInt(val);
+            if (p >= 1 && p <= 604) loadMushafPage(p);
+            else { showToast("هیڤیە ژمارەکا دروست دناڤبەرا ١ هەتا ٦٠٤ بنڤیسە"); document.getElementById('page-jump-input').value = currentPage; }
+        }
+
+        async function loadMushafPage(pageNumber) {
+            currentPage = pageNumber;
+            localStorage.setItem('quran_last_page', currentPage);
+            document.getElementById('page-jump-input').value = currentPage;
+            document.getElementById('mushaf-footer-page').textContent = toArabicDigits(currentPage);
+            const contentEl = document.getElementById('mushaf-content');
+            const loaderEl = document.getElementById('mushaf-loader');
+            contentEl.style.fontSize = `${currentFontSize}px`;
+
+            if (pageCache[pageNumber]) { renderMushafData(pageCache[pageNumber]); return; }
+            contentEl.classList.add('hidden');
+            loaderEl.classList.remove('hidden');
+            try {
+                const res = await fetch(`https://api.alquran.cloud/v1/page/${pageNumber}/quran-uthmani`);
+                const json = await res.json();
+                if (json.code === 200 && json.data) {
+                    pageCache[pageNumber] = json.data;
+                    renderMushafData(json.data);
+                }
+            } catch (e) {
+                contentEl.innerHTML = `<div class="text-center py-10 text-amber-300 font-bold">هیڤیدارین ئینتەرنێتێ بپشکنە.</div>`;
+            } finally {
+                loaderEl.classList.add('hidden');
+                contentEl.classList.remove('hidden');
+            }
+        }
+
+        function renderMushafData(pageData) {
+            const ayahs = pageData.ayahs || [];
+            if (!ayahs.length) return;
+            document.getElementById('mushaf-surah-title').textContent = ayahs[0].surah.name;
+            document.getElementById('mushaf-juz-title').textContent = `جزئێ ${toArabicDigits(ayahs[0].juz)}`;
+            let html = '';
+            let lastSurahNum = null;
+            ayahs.forEach((ayah, idx) => {
+                if (ayah.surah.number !== lastSurahNum) {
+                    lastSurahNum = ayah.surah.number;
+                    if (ayah.numberInSurah === 1) {
+                        html += `<div class="surah-banner my-4 py-2.5 px-4 rounded-xl text-center"><span class="text-xl sm:text-2xl font-bold text-[#f7d969]">${ayah.surah.name}</span></div>`;
+                        if (ayah.surah.number !== 1 && ayah.surah.number !== 9) {
+                            html += `<div class="bismillah-text text-center text-xl sm:text-2xl mb-3">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
+                        }
+                    }
+                }
+                let cleanText = ayah.text;
+                if (ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9) {
+                    cleanText = cleanText.replace(/^بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\s*/, '');
+                }
+                html += `<span id="ayah-span-${idx}" class="ayah-span" onclick="playPageAyahByIndex(${idx})">${cleanText}<span class="ayah-marker">﴿${toArabicDigits(ayah.numberInSurah)}﴾</span></span> `;
+            });
+            document.getElementById('mushaf-content').innerHTML = html;
+            populatePageAyahSelector(ayahs);
+        }
+
+        function renderSurahsDirectory() {
+            const q = (document.getElementById('surah-search-input')?.value || '').trim();
+            document.getElementById('surahs-grid').innerHTML = SURAHS_LIST
+                .filter(s => s.name.includes(q) || String(s.number) === q)
+                .map(s => `<button onclick="openSurahOnPage(${s.page})" class="bg-[#0b1f1b] hover:bg-[#112e28] border border-[#d4af37]/25 hover:border-[#f7d969] rounded-2xl p-3.5 flex items-center justify-between transition text-right group">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 rounded-xl bg-[#040908] border border-[#d4af37]/45 flex items-center justify-center text-sm font-extrabold text-[#f7d969] group-hover:bg-[#d4af37] group-hover:text-[#040908] transition">
+                            ${toArabicDigits(s.number)}
+                        </div>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-white font-['Amiri']">${s.name}</h3>
+                            <p class="text-xs text-[#9cb3ad]">${s.type} • ${toArabicDigits(s.ayahs)} ئایەت</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-[#34d399] bg-[#10b981]/15 px-2.5 py-1 rounded-lg border border-[#10b981]/30">
+                        پەڕێ ${toArabicDigits(s.page)}
+                    </span>
+                </button>`).join('');
+        }
+
+        function filterSurahs() { renderSurahsDirectory(); }
+        function openSurahOnPage(pageNum) { setQuranMode('pages'); loadMushafPage(pageNum); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        function renderJuzDirectory() {
+            document.getElementById('juz-grid').innerHTML = JUZ_LIST.map(j => `
+                <button onclick="openSurahOnPage(${j.page})" class="bg-[#0b1f1b] hover:bg-[#122e28] border border-[#d4af37]/25 hover:border-[#f7d969] rounded-2xl p-3.5 text-right transition group space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="w-8 h-8 rounded-lg bg-[#040908] border border-[#d4af37]/45 flex items-center justify-center text-xs font-black text-[#f7d969] group-hover:bg-[#d4af37] group-hover:text-[#040908] transition">
+                            ${toArabicDigits(j.juz)}
+                        </span>
+                        <span class="text-[11px] font-bold text-[#34d399] bg-[#10b981]/15 px-2 py-0.5 rounded-md">
+                            پەڕێ ${toArabicDigits(j.page)}
+                        </span>
+                    </div>
+                    <div class="text-sm font-extrabold text-white font-['Amiri']">${j.title}</div>
+                    <div class="text-[11px] text-[#9cb3ad] truncate">${j.startSurah}</div>
+                </button>
+            `).join('');
+        }
+
+        function renderAllahNames() {
+            const q = (document.getElementById('names-search-input')?.value || '').trim();
+            document.getElementById('allah-names-grid').innerHTML = ALLAH_NAMES_99
+                .map((n, idx) => ({ ...n, num: idx + 1 }))
+                .filter(n => n.ar.includes(q) || n.ku.includes(q) || String(n.num) === q)
+                .map(n => `<div class="bg-[#0b1f1b] border border-[#d4af37]/25 hover:border-[#f7d969]/70 rounded-2xl p-4 transition space-y-1.5 relative">
+                    <span class="absolute top-3 left-3 text-[11px] font-mono font-bold text-[#9cb3ad] bg-[#040908] px-2 py-0.5 rounded-md border border-[#d4af37]/20">
+                        ${toArabicDigits(n.num)}
+                    </span>
+                    <div class="font-['Amiri'] text-2xl font-bold text-[#f7d969]">${n.ar}</div>
+                    <div class="text-xs sm:text-sm text-[#faf6eb] font-medium">${n.ku}</div>
+                </div>`).join('');
+        }
+
+        let touchStartX = 0;
+        document.getElementById('mushaf-touch-area').addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+        document.getElementById('mushaf-touch-area').addEventListener('touchend', e => {
+            const diff = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(diff) > 65) { if (diff > 0) nextMushafPage(); else prevMushafPage(); }
+        }, { passive: true });
+
+        // PRAYER TIMES & ACCURATE DAILY CALCULATION
+        function openCityModal() { document.getElementById('city-modal').classList.remove('hidden'); renderCityList(); }
+        function closeCityModal() { document.getElementById('city-modal').classList.add('hidden'); }
+        function renderCityList() {
+            const search = (document.getElementById('city-search-input')?.value || '').trim();
+            document.getElementById('cities-list-container').innerHTML = KURDISTAN_CITIES
+                .filter(c => c.name.includes(search))
+                .map(city => {
+                    const isSelected = city.name === selectedCity.name;
+                    return `<button onclick="selectCityByName('${city.name}')" class="w-full flex items-center justify-between p-3.5 rounded-2xl border transition ${isSelected ? 'bg-[#12332c] border-[#f7d969] text-[#f7d969]' : 'bg-[#0b1f1b] hover:bg-[#112d27] border-[#d4af37]/20 text-white'}">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-9 h-9 rounded-full ${isSelected ? 'bg-[#d4af37] text-[#040908]' : 'bg-[#14362f] text-[#9cb3ad]'} flex items-center justify-center">
+                                <i data-lucide="navigation" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-sm sm:text-base font-bold">${city.name}</span>
+                        </div>
+                        ${isSelected ? '<span class="text-xs font-extrabold bg-[#d4af37]/20 text-[#f7d969] px-2.5 py-1 rounded-full">هەلبژارتی</span>' : ''}
+                    </button>`;
+                }).join('');
+            lucide.createIcons();
+        }
+        function selectCityByName(cityName) {
+            const found = KURDISTAN_CITIES.find(c => c.name === cityName);
+            if (found) {
+                selectedCity = found;
+                localStorage.setItem('selected_city', JSON.stringify(selectedCity));
+                updateCityUI(); closeCityModal(); fetchPrayerTimesForCity(selectedCity);
+                updateQiblaForCoords(selectedCity.lat, selectedCity.lng, selectedCity.name);
+                showToast(`باژێر هاتە گوهۆڕین بۆ: ${selectedCity.name}`);
+            }
+        }
+        function detectUserLocation() {
+            if (!navigator.geolocation) { showToast("ئامیرێ تە پشتەڤانیا GPS ناکەت"); return; }
+            showToast("دیارکرنا جهێ تە ب رێکا GPS...");
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const { latitude, longitude } = pos.coords;
+                    let closest = KURDISTAN_CITIES[0];
+                    let minDist = Infinity;
+                    KURDISTAN_CITIES.forEach(c => {
+                        const d = Math.hypot(c.lat - latitude, c.lng - longitude);
+                        if (d < minDist) { minDist = d; closest = c; }
+                    });
+                    selectCityByName(closest.name);
+                },
+                () => showToast("نەشیا جهێ تە دیار بکەت، باژێری ژ لیستێ هەلبژێرە")
+            );
+        }
+        function updateCityUI() {
+            document.getElementById('header-city-name').textContent = selectedCity.name;
+            document.getElementById('prayer-city-title').textContent = selectedCity.name;
+            document.getElementById('qibla-city-label').textContent = selectedCity.name;
+        }
+
+        function getTodayDateParts() {
+            const now = new Date();
+            const dd = String(now.getDate()).padStart(2, '0');
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const yyyy = now.getFullYear();
+            return {
+                ddmmyyyy: `${dd}-${mm}-${yyyy}`,
+                yyyymmdd: `${yyyy}-${mm}-${dd}`
+            };
+        }
+
+        function computeOfflinePrayerTimes(lat, lng) {
+            const now = new Date();
+            const start = new Date(now.getFullYear(), 0, 0);
+            const D = Math.floor((now - start) / 86400000);
+            const decl = 23.45 * Math.sin((360 / 365) * (D - 81) * (Math.PI / 180));
+            const eqTime = 9.87 * Math.sin(2 * (360 / 365) * (D - 81) * (Math.PI / 180)) - 7.53 * Math.cos((360 / 365) * (D - 81) * (Math.PI / 180)) - 1.5 * Math.sin((360 / 365) * (D - 81) * (Math.PI / 180));
+            const solarNoon = 12 + 3 - (lng / 15) - (eqTime / 60);
+            function hourAngle(angle) {
+                const radLat = lat * Math.PI / 180;
+                const radDecl = decl * Math.PI / 180;
+                const radAng = angle * Math.PI / 180;
+                const cosH = (Math.sin(radAng) - Math.sin(radLat) * Math.sin(radDecl)) / (Math.cos(radLat) * Math.cos(radDecl));
+                return (Math.acos(Math.max(-1, Math.min(1, cosH))) * 180 / Math.PI) / 15;
+            }
+            const fmt = (h) => {
+                const totalMins = Math.round(h * 60);
+                return `${String(Math.floor(totalMins / 60) % 24).padStart(2, '0')}:${String(totalMins % 60).padStart(2, '0')}`;
+            };
+            const asrAngle = Math.atan(1 / (1 + Math.tan(Math.abs(lat - decl) * Math.PI / 180))) * 180 / Math.PI;
+            return {
+                Fajr: fmt(solarNoon - hourAngle(-18) - (3 / 60)),
+                Sunrise: fmt(solarNoon - hourAngle(-0.833) - (2 / 60)),
+                Dhuhr: fmt(solarNoon + 0.03 + (8 / 60)),
+                Asr: fmt(solarNoon + hourAngle(asrAngle) + (7 / 60)),
+                Maghrib: fmt(solarNoon + hourAngle(-0.833) + (1 / 60)),
+                Isha: fmt(solarNoon + hourAngle(-17.5) - (2 / 60))
+            };
+        }
+
+        async function fetchPrayerTimesForCity(city) {
+            const { ddmmyyyy, yyyymmdd } = getTodayDateParts();
+            lastLoadedPrayerDateStr = yyyymmdd;
+            const latestCityObj = KURDISTAN_CITIES.find(c => c.name === city.name) || city;
+            const cityTune = latestCityObj.tune || "0,-3,-2,8,7,1,1,-2,0";
+            const cacheKey = `prayer_v13_cache_${city.name}_${yyyymmdd}`;
+            const cached = localStorage.getItem(cacheKey);
+
+            if (cached) {
+                try {
+                    todayPrayerTimes = JSON.parse(cached);
+                    window.lastActivePrayerKey = "";
+                    renderPrayerCards();
+                } catch (e) {
+                    todayPrayerTimes = computeOfflinePrayerTimes(city.lat, city.lng);
+                    renderPrayerCards();
+                }
+            } else {
+                todayPrayerTimes = computeOfflinePrayerTimes(city.lat, city.lng);
+                window.lastActivePrayerKey = "";
+                renderPrayerCards();
+            }
+
+            try {
+                const res = await fetch(`https://api.aladhan.com/v1/timings/${ddmmyyyy}?latitude=${city.lat}&longitude=${city.lng}&method=3&school=0&tune=${encodeURIComponent(cityTune)}`);
+                const data = await res.json();
+                if (data.code === 200 && data.data && data.data.timings) {
+                    const t = data.data.timings;
+                    todayPrayerTimes = {
+                        Fajr: t.Fajr.split(' ')[0],
+                        Sunrise: t.Sunrise.split(' ')[0],
+                        Dhuhr: t.Dhuhr.split(' ')[0],
+                        Asr: t.Asr.split(' ')[0],
+                        Maghrib: t.Maghrib.split(' ')[0],
+                        Isha: t.Isha.split(' ')[0]
+                    };
+                    localStorage.setItem(cacheKey, JSON.stringify(todayPrayerTimes));
+                    window.lastActivePrayerKey = "";
+                    renderPrayerCards();
+                }
+            } catch (e) {}
+        }
+
+        function format12HourBadini(t24) {
+            const [hStr, mStr] = t24.split(':');
+            let h = parseInt(hStr);
+            const suf = h >= 12 ? 'پ.ن' : 'ب.ن';
+            h = h % 12 || 12;
+            return `${String(h).padStart(2, '0')}:${mStr} ${suf}`;
+        }
+
+        function renderPrayerCards(activeKey = '') {
+            if (!todayPrayerTimes) return;
+            const pNames = TRANSLATIONS[currentLang].prayers;
+            const prayers = [
+                { key: 'Fajr', name: pNames.Fajr, icon: 'sunrise' },
+                { key: 'Sunrise', name: pNames.Sunrise, icon: 'sun' },
+                { key: 'Dhuhr', name: pNames.Dhuhr, icon: 'sun-medium' },
+                { key: 'Asr', name: pNames.Asr, icon: 'cloud-sun' },
+                { key: 'Maghrib', name: pNames.Maghrib, icon: 'sunset' },
+                { key: 'Isha', name: pNames.Isha, icon: 'moon' }
+            ];
+            document.getElementById('prayer-cards-container').innerHTML = prayers.map(p => {
+                const isNext = p.key === activeKey;
+                return `<div class="rounded-2xl p-4 border transition ${isNext ? 'bg-gradient-to-br from-[#14362f] to-[#081714] border-[#f7d969] shadow-lg scale-[1.02]' : 'bg-[#0b1f1b] border-[#d4af37]/20'}">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs sm:text-sm font-bold ${isNext ? 'text-[#f7d969]' : 'text-[#9cb3ad]'}">${p.name}</span>
+                        <i data-lucide="${p.icon}" class="w-4 h-4 ${isNext ? 'text-[#34d399]' : 'text-[#9cb3ad]'}"></i>
+                    </div>
+                    <div class="text-lg sm:text-xl font-black font-mono ${isNext ? 'text-white' : 'text-[#f7d969]'}" dir="ltr">
+                        ${format12HourBadini(todayPrayerTimes[p.key])}
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function triggerPrayerArrivalAlertIfNeeded(now, schedule) {
+            const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const banner = document.getElementById('prayer-arrival-banner');
+            const txtEl = document.getElementById('prayer-arrival-text');
+            if (!banner || !txtEl) return;
+
+            for (let item of schedule) {
+                if (item.time === hhmm && now.getSeconds() <= 5) {
+                    const alertKey = `${item.key}_${hhmm}`;
+                    if (lastAnnouncedPrayerKey !== alertKey) {
+                        lastAnnouncedPrayerKey = alertKey;
+                        if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 400]);
+                        txtEl.textContent = `هاتە دەمێ بانگێ (${item.name}) ل باژێرێ ${selectedCity.name}`;
+                        banner.classList.remove('hidden');
+                        showToast(`هاتە دەمێ بانگێ (${item.name})`);
+                        setTimeout(() => banner.classList.add('hidden'), 55000);
+                    }
+                    return;
+                }
+            }
+        }
+
+        // ZIKR ENGINE
+        function getActiveZikrKey() { return customZikrText ? `custom_${customZikrText}` : `preset_${activeZikrIdx}`; }
+        function saveZikrPersistentState() {
+            zikrCountsMap[getActiveZikrKey()] = zikrCount;
+            localStorage.setItem('zikr_counts_map', JSON.stringify(zikrCountsMap));
+            localStorage.setItem('zikr_current_count', zikrCount);
+            localStorage.setItem('zikr_lifetime_total', zikrLifetime);
+            localStorage.setItem('zikr_active_idx', activeZikrIdx);
+            localStorage.setItem('zikr_custom_text', customZikrText);
+            localStorage.setItem('zikr_target', zikrTarget);
+        }
+        function renderZikrPresets() {
+            document.getElementById('zikr-presets-bar').innerHTML = PRESET_ZIKRS.map((z, idx) =>
+                `<button onclick="selectPresetZikr(${idx})" class="shrink-0 px-3.5 py-2 rounded-xl border text-xs font-bold transition ${(!customZikrText && idx === activeZikrIdx) ? 'gold-btn border-transparent' : 'bg-[#040908] border-[#d4af37]/30 text-[#faf6eb] hover:border-[#f7d969]'}">${z.arabic}</button>`
+            ).join('');
+        }
+        function restoreActiveZikrDisplay() {
+            const z = PRESET_ZIKRS[activeZikrIdx] || PRESET_ZIKRS[0];
+            document.getElementById('active-zikr-arabic').textContent = customZikrText || z.arabic;
+            document.getElementById('active-zikr-meaning').textContent = customZikrText ? "زکرێ تایبەت" : z.meaning;
+        }
+        function selectPresetZikr(idx) {
+            activeZikrIdx = idx; customZikrText = '';
+            document.getElementById('custom-zikr-input').value = '';
+            zikrCount = zikrCountsMap[getActiveZikrKey()] || 0;
+            restoreActiveZikrDisplay(); saveZikrPersistentState(); renderZikrPresets(); updateZikrUI();
+        }
+        function setCustomZikr(val) {
+            customZikrText = val.trim();
+            zikrCount = zikrCountsMap[getActiveZikrKey()] || 0;
+            restoreActiveZikrDisplay(); saveZikrPersistentState(); renderZikrPresets(); updateZikrUI();
+        }
+        function onTargetSelectChange(val) {
+            const wrap = document.getElementById('custom-target-wrap');
+            if (val === 'custom') {
+                wrap.classList.remove('hidden');
+                const cVal = parseInt(document.getElementById('custom-target-input').value);
+                if (cVal > 0) zikrTarget = cVal;
+            } else {
+                wrap.classList.add('hidden');
+                zikrTarget = parseInt(val) || 100;
+            }
+            saveZikrPersistentState(); updateZikrUI();
+        }
+        function setCustomTargetValue(val) {
+            const num = parseInt(val);
+            if (num > 0) { zikrTarget = num; saveZikrPersistentState(); updateZikrUI(); }
+        }
+        function incrementZikr() {
+            zikrCount++; zikrLifetime++;
+            saveZikrPersistentState();
+            if (navigator.vibrate) navigator.vibrate(25);
+            const btn = document.getElementById('tasbih-main-btn');
+            btn.classList.remove('tasbih-pulse'); void btn.offsetWidth; btn.classList.add('tasbih-pulse');
+            if (zikrTarget > 0 && zikrCount === zikrTarget) {
+                if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
+                showToast(`ماشاء الله! تە ئارمانجا (${toArabicDigits(zikrTarget)}) زکران تەمام کر`);
+            }
+            updateZikrUI();
+        }
+        function decrementZikr() {
+            if (zikrCount > 0) {
+                zikrCount--;
+                if (zikrLifetime > 0) zikrLifetime--;
+                saveZikrPersistentState(); if (navigator.vibrate) navigator.vibrate(15); updateZikrUI();
+            }
+        }
+        function resetZikr() { zikrCount = 0; saveZikrPersistentState(); updateZikrUI(); showToast("هژمارا زکری هاتە سفرکرن"); }
+        function updateZikrUI() {
+            document.getElementById('zikr-count-display').textContent = toArabicDigits(zikrCount);
+            document.getElementById('zikr-lifetime-total').textContent = toArabicDigits(zikrLifetime);
+            document.getElementById('zikr-target-label').textContent = `ژ ${toArabicDigits(zikrTarget)}`;
+            const sel = document.getElementById('zikr-target-select');
+            if (['33', '99', '100', '1000'].includes(String(zikrTarget))) {
+                sel.value = String(zikrTarget);
+            } else {
+                sel.value = 'custom';
+                document.getElementById('custom-target-wrap').classList.remove('hidden');
+                document.getElementById('custom-target-input').value = zikrTarget;
+            }
+            const ring = document.getElementById('zikr-progress-ring');
+            const circ = 552.92;
+            const prog = Math.min(1, (zikrCount % zikrTarget === 0 && zikrCount > 0) ? 1 : (zikrCount % zikrTarget) / zikrTarget);
+            ring.style.strokeDashoffset = circ - (prog * circ);
+        }
+        function nextHadith() {
+            const h = DAILY_HADITHS[hadithIdx];
+            document.getElementById('hadith-arabic-text').textContent = h.arabic;
+            document.getElementById('hadith-meaning-text').textContent = h.meaning;
+            hadithIdx = (hadithIdx + 1) % DAILY_HADITHS.length;
+        }
+        function toggleAdhkarBox() { document.getElementById('morning-evening-box').classList.toggle('hidden'); }
+
+        // QIBLA COMPASS
+        function calculateQiblaAndDistance(lat, lng) {
+            const kaabaLat = 21.4225 * Math.PI / 180;
+            const kaabaLng = 39.8262 * Math.PI / 180;
+            const userLat = lat * Math.PI / 180;
+            const userLng = lng * Math.PI / 180;
+            const dLng = kaabaLng - userLng;
+            const y = Math.sin(dLng);
+            const x = Math.cos(userLat) * Math.tan(kaabaLat) - Math.sin(userLat) * Math.cos(dLng);
+            let bearing = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+            const R = 6371;
+            const dLat = kaabaLat - userLat;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(userLat) * Math.cos(kaabaLat) * Math.sin(dLng / 2) ** 2;
+            const distance = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+            return { bearing: Math.round(bearing), distance };
+        }
+        function updateQiblaForCoords(lat, lng, labelName) {
+            const { bearing, distance } = calculateQiblaAndDistance(lat, lng);
+            qiblaBearing = bearing;
+            document.getElementById('qibla-city-label').textContent = labelName;
+            document.getElementById('qibla-angle-text').textContent = `${bearing}° SW`;
+            document.getElementById('qibla-distance-text').textContent = `${toArabicDigits(distance)} کم`;
+            document.getElementById('qibla-needle').style.transform = `rotate(${bearing}deg)`;
+        }
+        function detectQiblaGPS() {
+            if (!navigator.geolocation) { showToast("ئامیرێ تە پشتەڤانیا GPS ناکەت"); return; }
+            showToast("دیارکرنا قیبلێ ل دووڤ جهێ تە یێ هویر...");
+            navigator.geolocation.getCurrentPosition(
+                (pos) => { updateQiblaForCoords(pos.coords.latitude, pos.coords.longitude, "جهێ تە یێ نوکە (GPS)"); showToast("ئاراستەیێ قیبلەیا پیرۆز ب GPS هاتە نویکرن"); },
+                () => showToast("نەشیا GPS وەربگریت، باژێرێ هەلبژارتی دهێتە بکارئینان")
+            );
+        }
+        function handleDeviceOrientation(event) {
+            let heading = event.webkitCompassHeading !== undefined ? event.webkitCompassHeading : (event.alpha !== null ? 360 - event.alpha : null);
+            if (heading !== null && !isNaN(heading)) {
+                document.getElementById('compass-rose').style.transform = `rotate(${-heading}deg)`;
+                const diff = Math.abs(((heading - qiblaBearing + 540) % 360) - 180);
+                const ring = document.getElementById('qibla-alignment-ring');
+                if (diff <= 6) { ring.style.borderColor = "#10b981"; ring.style.boxShadow = "0 0 55px rgba(16, 185, 129, 0.65)"; }
+                else { ring.style.borderColor = "rgba(212, 175, 55, 0.5)"; ring.style.boxShadow = "0 0 45px rgba(212, 175, 55, 0.2)"; }
+            }
+        }
+        function enableCompassSensor() {
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission().then(res => {
+                    if (res === 'granted') { window.addEventListener('deviceorientation', handleDeviceOrientation, true); showToast("هەستەوەرێ قیبڵەنمایا مۆبایلێ چالاک بوو"); }
+                }).catch(() => showToast("نەشیا هەستەوەری چالاک بکەت"));
+            } else if ('ondeviceorientationabsolute' in window) {
+                window.addEventListener('deviceorientationabsolute', handleDeviceOrientation, true); showToast("هەستەوەرێ قیبڵەنمایا مۆبایلێ چالاک بوو");
+            } else if ('ondeviceorientation' in window) {
+                window.addEventListener('deviceorientation', handleDeviceOrientation, true); showToast("هەستەوەرێ قیبڵەنمایا مۆبایلێ چالاک بوو");
+            } else {
+                showToast("ئەڤ ئامیرە هەستەوەرێ قیبڵەنمایا زیندی تێدا نینە");
+            }
+        }
+
+        // NOTES & WELCOME MODAL
+        function setRatingStars(count) {
+            selectedRatingStars = count;
+            document.querySelectorAll('.star-btn').forEach(btn => {
+                const s = parseInt(btn.getAttribute('data-star'));
+                btn.style.opacity = s <= count ? '1' : '0.35';
+            });
+        }
+        function renderSavedNotes() {
+            document.getElementById('submitted-notes-list').innerHTML = savedNotesList.map(n =>
+                `<div class="bg-[#040908]/90 border border-[#d4af37]/25 rounded-2xl p-3 space-y-1">
+                    <div class="text-xs text-[#f7d969] font-bold">${'★'.repeat(n.stars)} (${toArabicDigits(n.stars)}/٥)</div>
+                    <div class="text-xs text-[#faf6eb]">${n.text}</div>
+                </div>`
+            ).join('');
+        }
+        async function submitNoteWithStars() {
+            const input = document.getElementById('user-note-input');
+            const text = input.value.trim();
+            if (!text) { showToast("هیڤیە تێبینییا خۆ بنڤیسە"); return; }
+            savedNotesList.unshift({ text, stars: selectedRatingStars, date: new Date().toLocaleString() });
+            localStorage.setItem('quran_user_notes_list', JSON.stringify(savedNotesList));
+            renderSavedNotes();
+            input.value = '';
+            const botMsg = `📝 تێبینیەکا نوی ژ وێبسایتێ قورئانا پیرۆز:\n⭐ هەلسەنگاندن: ${selectedRatingStars} ژ 5 ستێران\n💬 تێبینی: ${text}`;
+            try {
+                await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: botMsg })
+                });
+            } catch (e) {}
+            showToast("تێبینی و ستێرێن تە ب سەرکەفتی هاتنە هنارتن");
+        }
+        function openWelcomeTipModal() { document.getElementById('welcome-tip-modal')?.classList.remove('hidden'); }
+        function closeWelcomeTipModal() { document.getElementById('welcome-tip-modal')?.classList.add('hidden'); }
+
+        // LIVE CLOCK & PRAYER COUNTDOWN
+        const BADINI_MONTHS = ["کانوونا دووێ", "شوبات", "ئادار", "نیسان", "گولان", "خزیران", "تیرمەهـ", "تەباخ", "ئەیلول", "چریا ئێکێ", "چریا دووێ", "کانوونا ئێکێ"];
+        const HIJRI_MONTHS_BADINI = ["موحەرەم", "سەفەر", "رەبیعولئەووەل", "رەبیعولئاخیر", "جومادەلئولا", "جومادەلئاخیرە", "رەجەب", "شەعبان", "رەمەزان", "شەوال", "زولقەعدە", "زولحیجە"];
+
+        function updateLiveTimers() {
+            const now = new Date();
+            const currentDayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            if (lastLoadedPrayerDateStr && lastLoadedPrayerDateStr !== currentDayKey) {
+                fetchPrayerTimesForCity(selectedCity);
+            }
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('about-live-clock').textContent = `${hh}:${mm}:${ss}`;
+            const dayName = TRANSLATIONS[currentLang].days[now.getDay()];
+            const gregDateStr = `${toArabicDigits(now.getDate())} ${BADINI_MONTHS[now.getMonth()]} ${toArabicDigits(now.getFullYear())}`;
+            document.getElementById('about-live-day').textContent = dayName;
+            document.getElementById('about-gregorian-date').textContent = gregDateStr;
+            document.getElementById('prayer-date-subtitle').textContent = `${dayName} • ${gregDateStr}`;
+
+            try {
+                const hijriParts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(now);
+                const hDay = hijriParts.find(p => p.type === 'day')?.value || '1';
+                const hMonthIdx = (parseInt(hijriParts.find(p => p.type === 'month')?.value || '1') - 1 + 12) % 12;
+                const hYear = hijriParts.find(p => p.type === 'year')?.value || '1448';
+                document.getElementById('about-hijri-date').textContent = `${toArabicDigits(hDay)} ${HIJRI_MONTHS_BADINI[hMonthIdx]} ${toArabicDigits(hYear)}`;
+            } catch (e) {}
+
+            if (todayPrayerTimes) {
+                const pNames = TRANSLATIONS[currentLang].prayers;
+                const schedule = [
+                    { key: 'Fajr', name: pNames.Fajr, time: todayPrayerTimes.Fajr },
+                    { key: 'Sunrise', name: pNames.Sunrise, time: todayPrayerTimes.Sunrise },
+                    { key: 'Dhuhr', name: pNames.Dhuhr, time: todayPrayerTimes.Dhuhr },
+                    { key: 'Asr', name: pNames.Asr, time: todayPrayerTimes.Asr },
+                    { key: 'Maghrib', name: pNames.Maghrib, time: todayPrayerTimes.Maghrib },
+                    { key: 'Isha', name: pNames.Isha, time: todayPrayerTimes.Isha }
+                ];
+                let nextPrayer = null, targetDate = null;
+                for (let item of schedule) {
+                    const [ph, pm] = item.time.split(':').map(Number);
+                    const pDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), ph, pm, 0);
+                    if (pDate > now) { nextPrayer = item; targetDate = pDate; break; }
+                }
+                if (!nextPrayer) {
+                    nextPrayer = schedule[0];
+                    const [fh, fm] = nextPrayer.time.split(':').map(Number);
+                    targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, fh, fm, 0);
+                }
+                const diffSec = Math.max(0, Math.floor((targetDate - now) / 1000));
+                document.getElementById('next-prayer-name').textContent = nextPrayer.name;
+                document.getElementById('cd-hours').textContent = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+                document.getElementById('cd-minutes').textContent = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+                document.getElementById('cd-seconds').textContent = String(diffSec % 60).padStart(2, '0');
+                triggerPrayerArrivalAlertIfNeeded(now, schedule);
+                if (window.lastActivePrayerKey !== nextPrayer.key) {
+                    window.lastActivePrayerKey = nextPrayer.key;
+                    renderPrayerCards(nextPrayer.key);
+                }
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            clearStalePrayerCache();
+            initRecitersDropdown();
+            lucide.createIcons();
+            updateCityUI();
+            updateBookmarkUI();
+            renderSurahsDirectory();
+            renderJuzDirectory();
+            renderAllahNames();
+            loadMushafPage(currentPage);
+            fetchPrayerTimesForCity(selectedCity);
+            restoreActiveZikrDisplay();
+            renderZikrPresets();
+            updateZikrUI();
+            nextHadith();
+            setRatingStars(5);
+            renderSavedNotes();
+            updateQiblaForCoords(selectedCity.lat, selectedCity.lng, selectedCity.name);
+            setAppLanguage(currentLang);
+            updateLiveTimers();
+            setInterval(updateLiveTimers, 1000);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    const { yyyymmdd } = getTodayDateParts();
+                    if (lastLoadedPrayerDateStr !== yyyymmdd) {
+                        fetchPrayerTimesForCity(selectedCity);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
